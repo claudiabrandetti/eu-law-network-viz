@@ -32,9 +32,18 @@ Provisions receive a framework (L1), operational (L2), convergence (L3), enforce
 
 ## 5. Installation and dependencies
 
-Use Python 3.13 and run commands from the repository root. Select the same Python environment as the notebook kernel. The command-line analysis was verified with Python 3.13.3, pandas 2.3.3, NumPy 2.3.5, Beautiful Soup 4.15.0, Matplotlib 3.10.8 and tqdm 4.67.1. These packages suffice for offline analysis and tests. The full requirements include Jupyter, acquisition libraries, sentence-transformers and the optional inference client.
+Use Python 3.13 and run commands from the repository root. The offline analysis and tests were verified with Python 3.13.3 and the versions of pandas, NumPy, Beautiful Soup, Matplotlib and tqdm pinned in requirements.txt. The full installation also includes Jupyter, acquisition libraries, sentence-transformers and the optional inference client.
 
-For a new environment, install dependencies from requirements.txt with pip. Installation requires internet access unless packages are available locally. No credentials are needed to reproduce the study.
+Create a virtual environment and select its interpreter as the notebook kernel. On Windows, run the following commands in PowerShell. On macOS or Linux, use `python3.13` for the first command and `.venv/bin/python` for the remaining commands.
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+~~~
+
+For subsequent commands, use the same interpreter in place of `python` or activate the environment first. Installation requires internet access unless packages are available locally. No credentials are needed to reproduce the study.
 
 | Task | Resources |
 |---|---|
@@ -71,7 +80,7 @@ For new hosted inference only, set OPENAI_API_KEY through the environment or an 
 
 **Open-weights replication.** Reuse targets, inference_units, request, parse_response and validated_units. Implement the provider adapter separately and record the actual model revision, tokenizer, decoding settings and usage. Preserve the same unit IDs, schema and prompt. Use an independent cache and matching Config in 05. Report structural failures and coverage before comparing scores. The hosted runner does not implement a local model backend.
 
-**Validation handoff.** Run the following compatibility command from the root before opening 06 in notebooks/. It copies the canonical prompt into the expected local path and refuses a divergent copy. Never edit or redistribute the generated alias as a separate prompt.
+**Validation handoff.** Run the following command from the root before opening 06 in notebooks/. It generates the ignored local copy `notebooks/prompt.txt` from `prompts/classification.txt`. It repairs Windows line-ending differences and stops if the local text has been edited. Keep only the canonical prompt under version control.
 
 ~~~sh
 python -B scripts/classification.py --prepare-validation

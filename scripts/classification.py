@@ -350,13 +350,17 @@ CACHE = ROOT / "data/classifications"
 
 def prepare_validation():
     """Generate an ignored compatibility prompt for the validation notebook."""
-    from shutil import copyfile
     source = ROOT / "prompts/classification.txt"
     alias = ROOT / "notebooks/prompt.txt"
-    if not alias.exists():
-        copyfile(source, alias)
-    if alias.read_bytes() != source.read_bytes():
-        raise ValueError("Stale validation prompt. Preserve local changes before regenerating.")
+    canonical = source.read_bytes()
+    if alias.exists():
+        existing = alias.read_bytes()
+        if existing == canonical:
+            return
+        # Older Windows checkouts may have converted only the alias to CRLF.
+        if existing.replace(b"\r\n", b"\n") != canonical.replace(b"\r\n", b"\n"):
+            raise ValueError("Stale validation prompt. Preserve local changes before regenerating.")
+    alias.write_bytes(canonical)
 
 
 def validated_units(units, cache, config, *, strict=False, progress=False):

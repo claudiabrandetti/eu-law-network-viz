@@ -118,6 +118,25 @@ class Classification(unittest.TestCase):
         self.u = Unit("A", "1", "one\ttwo\nthird", "context")
         self.raw = reply(self.u, [span()])
 
+    def test_validation_prompt_preserves_local_edits(self):
+        from classification import prepare_validation
+        with tempfile.TemporaryDirectory() as tmp, patch("classification.ROOT", Path(tmp)):
+            source = Path(tmp) / "prompts/classification.txt"
+            alias = Path(tmp) / "notebooks/prompt.txt"
+            source.parent.mkdir()
+            alias.parent.mkdir()
+            source.write_bytes(b"first\nsecond\n")
+            prepare_validation()
+            self.assertEqual(alias.read_bytes(), source.read_bytes())
+            alias.write_bytes(b"first\r\nsecond\r\n")
+            prepare_validation()
+            prepare_validation()
+            self.assertEqual(alias.read_bytes(), source.read_bytes())
+            alias.write_bytes(b"edited\r\n")
+            with self.assertRaisesRegex(ValueError, "Stale validation prompt"):
+                prepare_validation()
+            self.assertEqual(alias.read_bytes(), b"edited\r\n")
+
     def test_recovery_keeps_only_unambiguous_positions(self):
         from classification import normalize_partition
         rows = [span(1,2), span(3,2,"unassigned"), span(2,3)]
