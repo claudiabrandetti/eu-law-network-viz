@@ -47,7 +47,7 @@ for nid, h1, h2, d in sorted(zip(ids, hl, hg, delta), key=lambda x: -x[3])[:8]:
 
 # ── Figure ────────────────────────────────────────────────────────────────────
 # Restore the compact proportions of the original figure while keeping the
-# updated observations and labels readable at thesis scale.
+# updated observations and labels readable at print scale.
 fig, ax = plt.subplots(figsize=(6.4, 4.9))
 
 vlim = max(abs(delta.max()), abs(delta.min())) * 1.05

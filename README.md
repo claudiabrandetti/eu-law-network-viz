@@ -1,151 +1,140 @@
-# EU law network: functional hybridity and citation diffusion
+# Functional hybridity in legal networks
 
-This repository contains the data-processing notebooks, cached Lamfalussy
-classifications, deterministic analyses, and interactive visualization used to
-study functional hybridity in public-procurement legislation. A second corpus
-on foreign-direct-investment (FDI) screening tests whether the pipeline can be
-transferred to another regulatory domain.
+## 1. Project overview
 
-## Final analytical corpus
+This repository accompanies *An LLM-Based Framework for Measuring Legal Complexity Through Functional Hybridity*. It includes the source snapshots, archived model responses, deterministic analysis and interactive procurement network. Start with [the scientific reference](PAPER_REFERENCE.md) for definitions, denominators and results.
 
-The final procurement network contains:
+## 2. Research objective
 
-- 31 acts: 28 Italian acts and three EU directives;
-- 88 act-level relations;
-- 1,236 retained articles with a valid cached classification;
-- 13 accepted splitting proposals producing 32 blocks and 50 post-split units;
-- mean local hybridity of 0.4513 and mean diffused hybridity of 0.5195;
-- paired post-split local hybridity of 0.3334, a 26.1% reduction.
+The study quantifies how regulatory functions coexist in legal acts and examines how their distribution changes under network diffusion and constrained article regrouping.
 
-`dm_154_2017` is not part of the final corpus. Its downloaded source files are
-kept only for provenance and are marked as excluded in the source manifest.
+## 3. Methodological framework
 
-The FDI corpus contains 19 acts, 22 relations and 162 reaggregated articles.
-Four deterministic splits are accepted. The comparable paired act-level
-calculation is 0.3482 to 0.2978 (a 14.5% reduction). The article- and act-level
-results are stored under `data/output/fdi_screening/reaggregated/`.
-The top-level `segments_lamfalussy*.csv` and `nodes_lamfalussy.csv` files are
-cached fragment-level inputs to that reaggregation, not final FDI statistics.
-Obsolete fragment-weighted summaries and split files have been removed.
+Provisions receive a framework (L1), operational (L2), convergence (L3), enforcement (L4) or unassigned label. Assigned words define each article profile. Equal article weights define each act profile. Normalized Shannon entropy measures mixing. Network diffusion propagates profiles. Deterministic decomposition groups articles by dominant function and automatically redistributes supported relations. The main comparison pairs each act with its own post-decomposition summary.
 
-## Pipeline and cached results
+## 4. Repository structure
 
-The repository already contains the classifications and analytical outputs
-used in the paper. The notebook sequence is the authoritative pipeline:
+| Location | Role |
+|---|---|
+| notebooks/data_acquisition/ | Alternative Normattiva and EUR-Lex paths |
+| notebooks/04, 05 and 06 | Classification, analysis and separate validation workflows |
+| prompts/classification.txt | Authoritative prompt |
+| scripts/ | Shared implementation and command-line entry points |
+| data/raw/ and data/processed/ | EU source and prepared graph tables |
+| data/snapshots/ | Frozen source material, inclusion ledger and initial networks |
+| data/provenance/ | Input hashes, source inventory and procurement evidence |
+| data/classifications/ | Immutable attempts, including unsuccessful responses |
+| data/output/ | Reproducible corpus results, robustness tables and run metadata |
+| figures/ | Figure sources and rendered PDF and PNG files |
+| visualization/ and public/ | HTML template and deployable procurement site |
+| tests/ | Offline checks and independent numerical expectations |
+| work/ | Ignored local experiments and fresh reproductions |
 
-1. notebooks 00--03 construct and enrich the corpus;
-2. notebook 04 classifies the provisions and calculates article-, act-, and
-   network-level hybridity;
-3. for FDI, the reaggregation cell at the end of notebook 04 reconstructs the
-   162 legal articles from the cached paragraph fragments;
-4. notebook 05 reads those reaggregated FDI outputs before applying splitting.
+## 5. Installation and dependencies
 
-The reaggregation and subsequent calculations are deterministic and make no
-model call. Re-running the original classification and validation cells does
-require API access and constitutes a new experiment. The reusable mathematical
-functions used by the deterministic cells are in `scripts/analysis_core.py`.
+Use Python 3.13 and run commands from the repository root. Select the same Python environment as the notebook kernel. The command-line analysis was verified with Python 3.13.3, pandas 2.3.3, NumPy 2.3.5, Beautiful Soup 4.15.0, Matplotlib 3.10.8 and tqdm 4.67.1. These packages suffice for offline analysis and tests. The full requirements include Jupyter, acquisition libraries, sentence-transformers and the optional inference client.
 
-The supplementary deterministic outputs can be refreshed with:
+For a new environment, install dependencies from requirements.txt with pip. Installation requires internet access unless packages are available locally. No credentials are needed to reproduce the study.
 
-```bash
-python scripts/sensitivity_analysis.py
-python scripts/build_provenance_manifest.py
-```
+| Task | Resources |
+|---|---|
+| Rebuild, tests, archived inference inspection, source checks | Local files only |
+| Recompute thematic selection | Prepared EU tables and locally cached all-mpnet-base-v2 |
+| Refresh source texts | Internet access and acquisition libraries |
+| New hosted classification | Internet, provider credentials and explicit opt-in |
+| View the prepared site | Local HTTP server. External fonts are optional. |
 
-## Original notebooks
+## 6. Sources and corpus construction
 
-- `00_normattiva.ipynb`: retrieve and parse Italian acts from Normattiva;
-- `01_data_cleaning.ipynb`: clean the EU legislative graph;
-- `02_extract_subgraph.ipynb`: construct a thematic citation sub-network;
-- `03_enrich_texts.ipynb`: retrieve and segment texts;
-- `04_layer_inference.ipynb`: classify spans and calculate hybridity/diffusion;
-- `05_law_splitting.ipynb`: generate and validate splitting proposals;
-- `06_ground_truth.ipynb`: construct validation with formally assigned
-  Lamfalussy instruments;
-- `0X_fdi_executed.ipynb`: executed FDI transfer-case notebooks.
+**Procurement.** Notebook 00 checks a study-specific Italian catalogue and linked EU directives. It can collect candidate material online. The fixed network includes documentary decisions that fresh extraction cannot reconstruct independently. The procurement evidence ledgers preserve source references, hashes and prior attribution. The initial typed edges and implementation links in the snapshots are the analysis inputs. The inclusion ledger supplies article IDs and source text. No historical functional predictions or prior block assignments are needed.
 
-Running the model stages again is a new experiment and may not reproduce the
-cached classifications exactly. The exact model snapshot and
-`system_fingerprint` were not retained. The stored records identify the model
-alias `gpt-4.1-mini`, temperature zero, prompt, schema and cached responses.
+**FDI screening.** Notebook 01 cleans the raw graph and EuroVoc links into work/processed/. Notebook 02 supports thematic or CELEX seed selection. The study uses theme mode, the query “foreign direct investment screening”, top 20 concepts, minimum cosine similarity 0.25 and at least two matching assignments. Local recomputation recovered the same 19 CELEX identifiers and 22 typed relations. Notebook 03 checks frozen boundaries and optionally enriches a new selection online. Working exports stay separate from the study snapshots.
 
-## Post-split relations
+For another theme, change the query and output name in 02, then use that directory in 03. Review coverage and identifiers before analysis. A new corpus needs an adapter in corpus.py providing act and article IDs, text, context and verified boundaries for long units. Supply typed endpoints, weights and diffusion conventions. Check language-specific routing before interpreting coverage. The analysis entry point registers only the two study domains.
 
-The historical notebook sent an act-level relation to the first split block
-when it could not identify the citing article. This fallback has been removed.
-Relations with a cached article match or cached target resolution remain in the
-post-split graph. Five previously flagged relations connect unsplit acts and
-therefore remain unchanged. Four more identify their destination article
-explicitly and are routed deterministically. The ten genuinely act-level or
-otherwise non-attributable relations are stored in
-`data/output/appalti_it/unresolved_edges.csv` and excluded from block-level
-diffusion until they can be reviewed. This does not affect the pre-split
-network or the paired local splitting result.
+## 7. Configuration
 
-## Robustness outputs
+Choose PROC or FDI in 04. In 05 select (PROC,), (FDI,) or both. Paths are resolved from the project root or a notebook subdirectory. Frozen inputs are verified against data/provenance/study_inputs.json. The default rebuild also checks the entire response archive against classifications.json. The provenance builder is for deliberately curated inputs. Do not refresh hashes to bypass an integrity failure.
 
-`data/output/robustness/` contains diffusion results for lambda values 0.25,
-0.50 and 0.75; weighted and unweighted relation variants; and a grid over the
-four deterministic splitting thresholds. The splitting grid concerns the
-deterministic pre-validation stage and does not rerun model validation.
+## 8. Notebook execution order
 
-## Data sources and provenance
+- To reproduce archived results, open 05_hybridity_analysis.ipynb and run all cells. Each execution creates a new work/analysis-* directory.
+- To inspect classification first, run 04_layer_inference.ipynb with LIVE disabled. It exports effective spans and diagnostics to a new working directory.
+- For acquisition, use 00_procurement_extraction.ipynb or follow 01_data_cleaning.ipynb, 02_subgraph_extraction.ipynb and 03_text_enrichment.ipynb in order. External retrieval is disabled by default. Set RESELECT only after preparing the tables and caching the model.
+- Reserve 06_ground_truth.ipynb for the separate validation study.
 
-- [InfoAppalti](https://www.infoappalti.it/normativa/index.htm) was used to
-  identify the three relevant EU procurement directives.
-- [BibLus](https://biblus.acca.it/nuovo-codice-appalti-2023/) was used as a
-  starting compendium for delimiting the Italian procurement legislation.
-- [Normattiva](https://www.normattiva.it) supplied the Italian legal texts.
-- [EUR-Lex](https://eur-lex.europa.eu) supplied the EU legal texts and the
-  EuroVoc/citation data used for the FDI transfer case.
+## 9. Functional classification
 
-The first two sources delimit the corpus; they are not the authoritative text
-sources. The text snapshots are declared as retrieved in April 2026. File
-hashes and available identifiers are recorded in
-`data/provenance/source_manifest_sha256.csv`. The repository prepares the data
-for archival deposit, but no DOI has been assigned yet.
+The archived model and request configuration are recorded in data/output/inference.json. The supporting context limit does not truncate indexed targets. Character offsets in routing evidence are zero-based and end-exclusive. Classification indices are one-based inclusive word positions. Technical fragments are reassembled before article scoring. Explicitly unassigned words are reported separately. A failed fragment excludes its entire article.
 
-## Interactive visualization
+For new hosted inference only, set OPENAI_API_KEY through the environment or an untracked .env file, configure the call and spending limits, check the rate constants in classification.py and explicitly enable LIVE. Use a separate working cache and inspect pending markers before resuming. Recovery requests retain the original record. The cost guard is an estimate. Changing the text, configuration, prompt or request changes checkpoint identity.
 
-- `appalti_it_network.html` is the populated procurement visualization.
-- `network_template.html` is the reusable template.
-- `heatmaps.json` and `splits.json` are loaded next to the HTML file.
+**Open-weights replication.** Reuse targets, inference_units, request, parse_response and validated_units. Implement the provider adapter separately and record the actual model revision, tokenizer, decoding settings and usage. Preserve the same unit IDs, schema and prompt. Use an independent cache and matching Config in 05. Report structural failures and coverage before comparing scores. The hosted runner does not implement a local model backend.
 
-The pre-split view contains 31 acts and 88 relations. The post-split banner also
-reports unresolved block-level relations instead of hiding them behind an
-arbitrary fallback.
+**Validation handoff.** Run the following compatibility command from the root before opening 06 in notebooks/. It copies the canonical prompt into the expected local path and refuses a divergent copy. Never edit or redistribute the generated alias as a separate prompt.
 
-### Static website
+~~~sh
+python -B scripts/classification.py --prepare-validation
+~~~
 
-The `public/` directory contains only the files needed to display the
-procurement visualization: `index.html`, `heatmaps.json`, and `splits.json`.
-Refresh it whenever the source visualization or either JSON file changes:
+The unchanged notebook uses data/processed/nodes_light.csv and an optional nodes_texts.csv cache. Metadata exist for 32014L0065, 32014R0600 and 32017R0565. Their full texts are absent from the study snapshots. The notebook can fetch missing texts and initiate paid inference. Review its independent extraction and scoring logic before comparing results. For the study sample, join by celex and articolo_id in the article table and use heatmaps.json for exact provision spans. Keep annotations separate from procurement review evidence.
 
-```bash
-python scripts/build_public.py
-```
+## 10. Offline reproduction
 
-In the Vercel project's **Settings > Build and Deployment**, set **Root
-Directory** to `public`, **Framework Preset** to **Other**, and override the
-**Build Command** with an empty value. Leave the **Output Directory** at its
-default (do not set it to `public` again, because `public` is now the project
-root). This keeps Vercel from treating the repository-level `requirements.txt`
-as a Python application. The root-level `vercel.json` alone did not prevent
-Python detection in this project. Deploy the branch containing `public/` for a
-preview; the default `main` branch will not contain the site until that branch
-is merged. The deployed site serves cached results; classification and
-splitting are performed in the notebooks, not by the site.
+Use an absent or empty destination. Repeating the command requires another empty directory. Neither the published output tables nor a model installation is required.
 
-## Validation scope
+~~~sh
+python -B scripts/rebuild_offline.py --stage work/reproduction
+~~~
 
-Legal expertise informed the functional schema and prompt design. The
-repository also contains construct-validation outputs and a qualitative audit
-trail. It does not contain a completed, independently annotated multi-expert
-gold standard and therefore does not claim clause-level precision, recall or
-inter-annotator agreement.
+The command verifies source hashes, reconstructs classifications from archived responses, checks intervals, reaggregates fragments, calculates both networks and generates the sensitivity tables, figures and site. A missing checkpoint or unresolved API error stops the rebuild. The optional --domain argument selects appalti_it or fdi_screening. The --no-figures flag skips plotting.
 
-## Author and acknowledgments
+## 11. Expected outputs
 
-Developed by **Claudia Brandetti** in collaboration with the Applied Research
-Unit of **Banca d'Italia** (Eng. Luigi Bellomarini) and under the supervision of
-**Prof. Blerina Sinaimeri** (Luiss Guido Carli).
+Read data/output/run.json under the selected destination. The repository includes the same scientific outputs for inspection.
+
+| Measure | Procurement | FDI |
+|---|---:|---:|
+| Scored articles / acts | 1,258 / 29 | 162 / 19 |
+| Mean local / global | 0.4333 / 0.4565 | 0.4840 / 0.5845 |
+| Accepted partitions | 12 | 4 |
+| Paired post-split local mean | 0.3186 | 0.4137 |
+| Relative paired reduction | 26.47% | 14.53% |
+| Represented typed relations | 55/63 | 15/22 |
+| Exploratory post-split global mean | 0.3931 | 0.4537 |
+
+Each corpus contains diagnostic and exclusion tables, reaggregated article and act profiles, diffusion inputs and scores, heatmaps.json and splits.json. The latter records block membership, documentary evidence, unresolved relations, post-split routes and node scores. The procurement figures read only regenerated tables and JSON.
+
+## 12. Sensitivity analysis
+
+The rebuild writes 81 threshold combinations and six diffusion settings per corpus to data/output/robustness/. The canonical flags identify the main specification. The paired reduction ranges from 15.26% to 31.36% for procurement and 11.92% to 20.39% for FDI.
+
+## 13. Interactive visualization
+
+Serve only the public directory and open http://127.0.0.1:8000/ in a browser. Use work/reproduction/public for a fresh build.
+
+~~~sh
+python -m http.server 8000 --bind 127.0.0.1 --directory public
+~~~
+
+The graph reports incomplete post-split coverage. Select a procurement act and article to inspect the provisions and unassigned words. Edit visualization/network_template.html for template changes. Regenerate the root site from the official tables with the following command.
+
+~~~sh
+python -B scripts/build_public.py
+~~~
+
+## 14. Automated tests
+
+~~~sh
+python -B -m unittest discover -s tests
+~~~
+
+The suite uses mocked provider responses and a fresh temporary reconstruction. Simulated failures can appear in the console. Regression checks cover metrics, coverage, evidence offsets, article profiles and sensitivity. No API key is required.
+
+## 15. Reproducibility and limitations
+
+Archived inference is the reproducible baseline. New model executions may differ. The procurement catalogue is study-specific. Semantic selection depends on the model and source snapshot. Missing routes and a changed node population limit global post-split comparisons. Local reductions are conditioned on acceptance and do not establish legal simplification. See [the methodological reference](PAPER_REFERENCE.md).
+
+### Preparing a future anonymous review copy
+
+Export a separate allowlisted tree without Git history, remotes, environment files, private settings, caches outside the study archive, working folders or logs. Omit the generated prompt alias. Review CITATION.cff, author attribution, deployment settings, public URLs and file metadata in that copy under the applicable submission rules. The original 06 notebook contains personal paths in saved outputs. Clear its outputs and inspect metadata in the review copy or exclude it if outside scope. Check provider identifiers, archived errors, source paths, PDF metadata and notebook outputs for identifying information. Preserve scientific inputs and provenance. Run the tests and a clean rebuild again before release.

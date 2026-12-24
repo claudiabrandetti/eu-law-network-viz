@@ -2,7 +2,7 @@
 """
 Figure 4.2 — Article-by-level heatmap, D.Lgs. 36/2023.
 
-Layout: [Book band | 229-row x 4-tier heatmap | Mean L1 per Book panel]
+Layout: [Book band | article-by-level heatmap | Mean L1 per Book panel]
 
 The right panel makes the argument visible: L1 (framework language) is NOT
 concentrated at the head of the code — its per-Book mean is lowest in Book II
@@ -64,7 +64,7 @@ BOOKS = [
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR   = os.path.dirname(SCRIPT_DIR)
 
-with open(os.path.join(ROOT_DIR, 'heatmaps.json'), 'r', encoding='utf-8') as fh:
+with open(os.path.join(ROOT_DIR, 'data/output/appalti_it/heatmaps.json'), 'r', encoding='utf-8') as fh:
     heatmaps = json.load(fh)
 
 raw = heatmaps['dlgs_36_2023']
@@ -79,7 +79,7 @@ mat = np.array(
     [[a['lamf']['L1'], a['lamf']['L2'], a['lamf']['L3'], a['lamf']['L4']]
      for a in articles],
     dtype=float,
-)  # (229, 4)
+)
 
 # ── Sanity checks ──────────────────────────────────────────────────────────────
 print('=' * 60)
@@ -207,7 +207,7 @@ for edge in [0, n_rows - 1]:
 ytick_idx.sort()
 ax_heat.set_yticks(ytick_idx)
 ax_heat.set_yticklabels(
-    [str(int(art_nums[i])) for i in ytick_idx],
+    [str(articles[i]['id']).removeprefix('art') for i in ytick_idx],
     fontsize=8.0, fontfamily='serif', color='#222222',
 )
 ax_heat.tick_params(axis='y', which='both', left=False, right=False, length=0, pad=3)

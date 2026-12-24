@@ -1,12 +1,8 @@
-"""Deterministic helpers used by the cached-output reproduction scripts.
-
-The functions in this module never call a language-model API.  They operate on
-the classifications and split decisions already stored in the repository.
-"""
-
+"""Shared mathematical operations and article-level citation extraction."""
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import re
 from collections import Counter
@@ -30,13 +26,12 @@ LEVEL_NAMES = {
 def normalized_entropy(values: Iterable[float]) -> float:
     """Return Shannon entropy normalized to [0, 1] for four levels."""
     probabilities = np.asarray(list(values), dtype=float)
-    probabilities = np.clip(probabilities, 0.0, None)
+    if probabilities.shape != (4,) or not np.isfinite(probabilities).all() or (probabilities < 0).any():
+        raise ValueError("Expected four finite nonnegative weights")
     total = float(probabilities.sum())
     if total <= 0:
-        return 0.0
+        raise ValueError("An unassigned article has no entropy")
     probabilities /= total
-    # Keep the same epsilon convention used by the original notebooks so that
-    # cached and regenerated CSVs agree down to their stored floating values.
     epsilon = 1e-9
     entropy = -float(
         np.sum(probabilities * np.log2(probabilities + epsilon))
@@ -47,71 +42,56 @@ def normalized_entropy(values: Iterable[float]) -> float:
     return 0.0 if abs(result) < 1e-15 else result
 
 
-def article_base_id(identifier: object) -> str:
-    """Collapse FDI fragments such as ``12_p3`` back to article ``12``."""
-    return re.sub(r"_p\d+$", "", str(identifier))
+def provision_token_counts(raw, text: str) -> Counter[str]:
+    """Reject invalid spans instead of counting positions outside the target."""
+    if __package__:
+        from .classification import validated_counts
+    else:
+        from classification import validated_counts
+    return validated_counts(json.loads(raw) if isinstance(raw, str) else raw, text)
 
 
-def provision_token_counts(raw: object) -> Counter[str]:
-    """Count labelled whitespace tokens from a stored ``provisions_raw`` cell."""
-    counts: Counter[str] = Counter()
-    if raw is None or (isinstance(raw, float) and math.isnan(raw)):
-        return counts
-    try:
-        provisions = json.loads(str(raw))
-    except (TypeError, json.JSONDecodeError):
-        return counts
-    for provision in provisions:
-        label = str(provision.get("label", ""))
-        level = label.replace("level_", "L")
-        if level not in LEVELS:
-            continue
-        try:
-            start = int(provision.get("start", 1))
-            end = int(provision.get("end", 0))
-        except (TypeError, ValueError):
-            continue
-        counts[level] += max(0, end - start + 1)
-    return counts
+def profile(celex, article, counts, fragments):
+    total = sum(counts[level] for level in LEVELS)
+    if not total:
+        return None
+    percentages = {f"lamf_{k}": 100 * counts[k] / total for k in LEVELS}
+    return dict(celex=celex, articolo_id=article, **percentages, n_tokens_labeled=total,
+                n_fragments=fragments, entropy=normalized_entropy(percentages.values()),
+                dominant_lamf=max(LEVELS, key=lambda k: counts[k]))
 
 
-def reaggregate_fragments(segments: pd.DataFrame) -> pd.DataFrame:
-    """Reconstruct one row per article from cached fragment classifications."""
-    required = {"celex", "identificatore", "llm_status", "provisions_raw"}
-    missing = required.difference(segments.columns)
-    if missing:
-        raise ValueError(f"Missing segment columns: {sorted(missing)}")
-
-    frame = segments.loc[segments["llm_status"].eq("ok")].copy()
-    frame["celex"] = frame["celex"].astype(str)
-    frame["articolo_id"] = frame["identificatore"].map(article_base_id)
-
-    rows: list[dict[str, object]] = []
-    for (celex, article_id), group in frame.groupby(
-        ["celex", "articolo_id"], sort=True
-    ):
-        counts: Counter[str] = Counter()
-        for raw in group["provisions_raw"]:
-            counts.update(provision_token_counts(raw))
-        total = sum(counts[level] for level in LEVELS)
-        percentages = {
-            f"lamf_{level}": (100.0 * counts[level] / total if total else 0.0)
-            for level in LEVELS
-        }
-        entropy = normalized_entropy(percentages.values())
-        dominant = max(LEVELS, key=lambda level: percentages[f"lamf_{level}"])
-        rows.append(
-            {
-                "celex": celex,
-                "articolo_id": article_id,
-                **percentages,
-                "n_tokens_labeled": total,
-                "n_fragments": len(group),
-                "entropy": entropy,
-                "dominant_lamf": dominant,
-            }
-        )
+def reaggregate_fragments(units, responses):
+    """Require the entire target inventory, including explicit unassigned units."""
+    inventory = {unit.id for unit in units}
+    if len(inventory) != len(units) or inventory != set(responses):
+        raise ValueError("Missing, duplicate or unexpected classification units")
+    groups = {}
+    for unit in units:
+        key = unit.act, unit.article
+        groups.setdefault(key, []).append(unit)
+    rows = []
+    for (act, article), members in groups.items():
+        suffixes = [unit.fragment for unit in members]
+        if suffixes != [""] and suffixes != [f"_p{i+1}" for i in range(len(members))]:
+            raise ValueError(f"Discontinuous fragment sequence for {act} {article}")
+        counts = Counter()
+        for unit in members:
+            counts.update(provision_token_counts(responses[unit.id], unit.text))
+        row = profile(act, article, counts, len(members))
+        if row is not None:
+            rows.append(row)
+    if not rows:
+        raise ValueError("No scored articles")
     return pd.DataFrame(rows)
+
+
+def check_articles(articles):
+    values = articles.loc[:, LEVEL_COLUMNS].to_numpy(dtype=float)
+    if (articles.empty or articles.duplicated(["celex", "articolo_id"]).any()
+            or not np.isfinite(values).all() or (values < 0).any()
+            or not np.allclose(values.sum(axis=1), 100, rtol=0, atol=1e-8)):
+        raise ValueError("Invalid or duplicate article profiles")
 
 
 def aggregate_acts(
@@ -119,6 +99,7 @@ def aggregate_acts(
     titles: dict[str, str] | None = None,
 ) -> pd.DataFrame:
     """Aggregate article distributions and entropy to act level."""
+    check_articles(articles)
     titles = titles or {}
     rows: list[dict[str, object]] = []
     for celex, group in articles.groupby("celex", sort=True):
@@ -144,30 +125,35 @@ def aggregate_acts(
                 "dominant_lamf_pct": dominant_share,
                 "most_hybrid_article": most_hybrid,
                 **means,
-                "title": titles.get(str(celex), str(celex)),
+                "title": " ".join(str(titles.get(str(celex), str(celex))).split()),
             }
         )
     return pd.DataFrame(rows).sort_values("hybridity_score", ascending=False)
 
 
-def load_edges(output_dir: Path) -> pd.DataFrame:
+def load_edges(output_dir: Path, *, typed_focal=False) -> pd.DataFrame:
     """Load a domain's act-level edges in the common notebook schema."""
     frames: list[pd.DataFrame] = []
     for name in ("edges_it_internal.csv", "edges_eu_it.csv"):
         path = output_dir / name
         if path.exists() and path.stat().st_size:
             frame = pd.read_csv(path)
-            if {"src_slug", "dst_slug"}.issubset(frame.columns):
-                frames.append(frame[["src_slug", "dst_slug", "family", "w"]])
+            if not frame.empty and {"src_slug", "dst_slug"}.issubset(frame.columns):
+                if "type" not in frame:
+                    raise ValueError(f"Typed edge column missing from {path}")
+                frames.append(frame[["src_slug", "dst_slug", "type", "family", "w"]])
 
     focal_path = output_dir / "edges_focal.csv"
     if focal_path.exists() and focal_path.stat().st_size:
         frame = pd.read_csv(focal_path)
         if {"Source", "Target"}.issubset(frame.columns):
+            # The FDI analysis uses one unit-weight edge per ordered
+            # pair. Preserve the underlying types in edges_focal.csv.
             focal = pd.DataFrame(
                 {
                     "src_slug": frame["Source"].astype(str),
                     "dst_slug": frame["Target"].astype(str),
+                    "type": frame["Type"] if typed_focal else "DIRECTED_PAIR",
                     "family": "ref",
                     "w": 1.0,
                 }
@@ -175,8 +161,13 @@ def load_edges(output_dir: Path) -> pd.DataFrame:
             frames.append(focal)
 
     if not frames:
-        return pd.DataFrame(columns=["src_slug", "dst_slug", "family", "w"])
-    return pd.concat(frames, ignore_index=True)
+        return pd.DataFrame(columns=["src_slug", "dst_slug", "type", "family", "w"])
+    edges = pd.concat(frames, ignore_index=True)
+    keys = ["src_slug", "dst_slug", "type"]
+    for _, group in edges.groupby(keys, sort=False):
+        if group[["family", "w"]].drop_duplicates().shape[0] != 1:
+            raise ValueError(f"Conflicting weights/families for typed edge {group[keys].iloc[0].to_dict()}")
+    return edges.drop_duplicates(keys, keep="first").reset_index(drop=True)
 
 
 def diffuse(
@@ -195,10 +186,14 @@ def diffuse(
     index = {node: position for position, node in enumerate(nodes)}
     local = local_distributions.loc[:, LEVEL_COLUMNS].to_numpy(dtype=float)
     totals = local.sum(axis=1, keepdims=True)
-    totals[totals == 0] = 1.0
+    if (len(index) != len(nodes) or not 0 <= restart_weight < 1
+            or not np.isfinite(local).all() or (local < 0).any() or (totals <= 0).any()):
+        raise ValueError("Invalid diffusion inputs")
     local = local / totals
 
     transition = np.zeros((len(nodes), len(nodes)), dtype=float)
+    if "type" in edges.columns and edges.duplicated(["src_slug", "dst_slug", "type"]).any():
+        raise ValueError("Duplicate typed edges would multiply diffusion weight")
     for row in edges.itertuples(index=False):
         source = str(row.src_slug)
         target = str(row.dst_slug)
@@ -206,8 +201,10 @@ def diffuse(
         if family == "recep":
             source, target = target, source
         if source not in index or target not in index:
-            continue
+            raise ValueError(f"Unknown diffusion endpoint {source} -> {target}")
         weight = float(getattr(row, "w", 1.0)) if weighted else 1.0
+        if not math.isfinite(weight) or weight <= 0:
+            raise ValueError("Invalid edge weight")
         transition[index[source], index[target]] += weight
 
     row_sums = transition.sum(axis=1, keepdims=True)
@@ -257,9 +254,8 @@ def deterministic_partition(
     """Run the deterministic pre-validation splitting rule from notebook 05."""
     if articles.empty:
         return None
-    frame = articles.loc[(articles.loc[:, LEVEL_COLUMNS] != 0).any(axis=1)].copy()
-    if frame.empty:
-        return None
+    check_articles(articles)
+    frame = articles.copy()
     frame["dom"] = frame.loc[:, LEVEL_COLUMNS].idxmax(axis=1).str.replace(
         "lamf_", "", regex=False
     )
@@ -314,4 +310,66 @@ def deterministic_partition(
         "H_improvement": improvement,
         "n_blocks": len(blocks),
         "block_entropies": [block_hybridity(block) for _, block in blocks],
+        "blocks": [
+            {"partition_key": label,
+             "article_ids": block["articolo_id"].astype(str).tolist(),
+             "n_articles": int(len(block)),
+             "H_block": block_hybridity(block),
+             "lamf_avg": {level: float(block[f"lamf_{level}"].mean()) for level in LEVELS}}
+            for label, block in blocks
+        ],
     }
+
+
+def extract_article_mentions(results: list[dict], citation_patterns: list,
+                             urn_to_slug: dict[str, str]) -> pd.DataFrame:
+    """Preserve each text occurrence before any act-pair projection in notebook 00."""
+    rows = []
+    for result in results:
+        source = str(result["slug"])
+        for article in result.get("articoli", []):
+            article_id = str(article.get("identificatore", article.get("id", "")))
+            text = str(article.get("testo", ""))
+            for pattern, kind in citation_patterns:
+                for match in pattern.finditer(text):
+                    number, year = match.group(1).strip(), match.group(2).strip()
+                    if not year.isdigit() or not (1948 <= int(year) <= 2025):
+                        continue
+                    urn = f"urn:nir:stato:{kind}:{year};{number}"
+                    target = urn_to_slug.get(urn)
+                    if not target or target == source:
+                        continue
+                    quote = " ".join(text[max(0, match.start()-120):match.end()+120].split())
+                    span_hash = hashlib.sha256(quote.casefold().encode("utf-8")).hexdigest()
+                    evidence_id = hashlib.sha256(
+                        f"{source}|{article_id}|{match.start()}|{target}|{span_hash}".encode("utf-8")
+                    ).hexdigest()[:24]
+                    rows.append({"evidence_id": evidence_id, "source_act": source,
+                                 "source_article": article_id,
+                                 "source_locator": f"{article_id}:char{match.start()}-{match.end()}",
+                                 "target_act": target, "target_locator": "",
+                                 "quote": quote, "normalized_span_hash": span_hash,
+                                 "source_file": str(result.get("fonte_file", "")),
+                                 "candidate_type": "", "status": "untyped_extracted",
+                                 "provenance": "article_text_extraction"})
+    return pd.DataFrame(rows).drop_duplicates("evidence_id") if rows else pd.DataFrame()
+
+
+
+def evaluate_partitions(articles, acts, h_threshold=0.35, min_articles=8,
+                        min_block=4, min_improvement=0.30):
+    """Use one eligibility rule and the original act population for all settings."""
+    candidates, accepted = set(), {}
+    for act in acts.itertuples(index=False):
+        if act.hybridity_score < h_threshold or act.n_articles < min_articles:
+            continue
+        candidates.add(act.celex)
+        proposal = deterministic_partition(articles.loc[articles.celex == act.celex],
+                                           min_block, min_improvement)
+        if proposal is not None:
+            accepted[act.celex] = proposal
+    before = float(acts.hybridity_score.mean())
+    after = float(np.mean([accepted.get(r.celex, {}).get("H_after", r.hybridity_score)
+                           for r in acts.itertuples(index=False)]))
+    reduction = (before - after) / before if before else None
+    return candidates, accepted, before, after, reduction

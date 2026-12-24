@@ -1,0 +1,42 @@
+{
+  "appalti_it": {
+    "H_local_before": 0.4332677083061272,
+    "H_local_after": 0.3185612676299051,
+    "H_local_improvement": 0.26474726474463167,
+    "H_global_before": 0.456546249171426,
+    "n_split": 12,
+    "n_acts_before": 29,
+    "n_analytic_articles": 1258,
+    "n_acts_after": 47,
+    "n_isolated": 14,
+    "routing": "automatic",
+    "n_pairs_after": 68,
+    "relation_coverage": 0.873015873015873,
+    "H_global_after": 0.39310326003859897,
+    "n_unresolved_edges": 8,
+    "n_edges_after_resolved": 70,
+    "n_edges_before": 63,
+    "n_original_relations_represented": 55,
+    "post_network_complete": false
+  },
+  "fdi_screening": {
+    "H_local_before": 0.4840189309997558,
+    "H_local_after": 0.41370404530947813,
+    "H_local_improvement": 0.14527300728721526,
+    "H_global_before": 0.5844515281622883,
+    "n_split": 4,
+    "n_acts_before": 19,
+    "n_analytic_articles": 162,
+    "n_acts_after": 24,
+    "n_isolated": 8,
+    "routing": "automatic",
+    "n_pairs_after": 16,
+    "relation_coverage": 0.6818181818181818,
+    "H_global_after": 0.4537356843645446,
+    "n_unresolved_edges": 7,
+    "n_edges_after_resolved": 16,
+    "n_edges_before": 22,
+    "n_original_relations_represented": 15,
+    "post_network_complete": false
+  }
+}

@@ -3,9 +3,9 @@
 Figure 4.4 — Dumbbell plot: act-level H_loc before vs. after splitting.
 
 One row per split act, sorted by H_improvement descending.
-Top row shows the paired mean over the 31 original acts with defined H.
+Top row shows the paired mean over the original acts with defined H.
 
-Data: splits.json  (root copy produced by nb05)
+Data: splits.json
 """
 
 import os
@@ -31,7 +31,7 @@ COL_BEF = '#e09020'   # orange — before splitting
 COL_AFT = '#2a7fc9'   # blue   — after  splitting
 
 # ── Data ──────────────────────────────────────────────────────────────────────
-with open(os.path.join(ROOT_DIR, 'splits.json'), 'r', encoding='utf-8') as fh:
+with open(os.path.join(ROOT_DIR, 'data/output/appalti_it/splits.json'), 'r', encoding='utf-8') as fh:
     sp = json.load(fh)
 
 meta   = sp['meta']

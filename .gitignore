@@ -1,5 +1,13 @@
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
 .env
-texts_checkpoint.csv
-nodes_texts.csv
+.env.*
+!.env.example
+.ipynb_checkpoints/
+.local-backup/
+.vercel/
+work/
+notebooks/prompt.txt
+data/processed/nodes_texts.csv
+data/output/ground_truth_validation/

@@ -2,7 +2,7 @@ pandas
 numpy
 beautifulsoup4
 eurlex
-openai
+openai>=2.26,<3
 python-dotenv
 pymupdf
 pdfplumber
@@ -11,3 +11,7 @@ matplotlib
 scikit-learn
 sentence-transformers
 jupyter
+nbformat>=5.10
+tqdm
+nbclient
+ipykernel

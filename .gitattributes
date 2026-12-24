@@ -1,0 +1,5 @@
+data/classifications/** -text
+data/snapshots/** -text
+data/provenance/procurement/** -text
+prompts/classification.txt -text
+notebooks/06_ground_truth.ipynb -text

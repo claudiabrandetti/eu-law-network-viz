@@ -1,18 +1,4 @@
-#!/usr/bin/env python
-"""
-Figure 4.5 — D.Lgs. 59/2010: Lamfalussy tier composition before and after splitting.
-
-Four horizontal stacked-bar rows:
-  Row 0  Intact act   — 86 retrieved articles, 84 classified
-  Row 1  L1 block     — general framework  (34 art.)
-  Row 2  L23 block    — operational rules  (39 art.)
-  Row 3  L4 block     — enforcement        (11 art.)
-
-Data:
-  splits.json                       → block lamf_avg, H_block, n_articles
-  data/output/appalti_it/nodes_hybridity.csv  → intact-act lamf, H, n counts
-"""
-
+"""Composition of D.Lgs. 59/2010 and its accepted functional blocks."""
 import os
 import json
 import numpy as np
@@ -46,7 +32,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR   = os.path.dirname(SCRIPT_DIR)
 
 # ── Data ──────────────────────────────────────────────────────────────────────
-with open(os.path.join(ROOT_DIR, 'splits.json'), 'r', encoding='utf-8') as fh:
+with open(os.path.join(ROOT_DIR, 'data/output/appalti_it/splits.json'), 'r', encoding='utf-8') as fh:
     sp = json.load(fh)
 
 hyb     = pd.read_csv(os.path.join(ROOT_DIR, 'data', 'output', 'appalti_it', 'nodes_hybridity.csv'))

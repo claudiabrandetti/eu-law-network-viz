@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from analysis_core import LEVEL_COLUMNS, deterministic_partition, diffuse, load_edges
+from analysis_core import LEVEL_COLUMNS, evaluate_partitions, diffuse
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,45 +16,42 @@ ROBUSTNESS_DIR = OUTPUT_ROOT / "robustness"
 DOMAINS = ("appalti_it", "fdi_screening")
 
 
-def domain_data(domain: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    output = OUTPUT_ROOT / domain
-    if domain == "fdi_screening":
-        articles = pd.read_csv(
-            output / "reaggregated" / "nodes_lamfalussy_byarticle.csv",
-            dtype={"celex": str, "articolo_id": str},
-        )
-        acts = pd.read_csv(
-            output / "reaggregated" / "nodes_hybridity_byarticle.csv",
-            dtype={"celex": str},
-        )
-    else:
-        articles = pd.read_csv(
-            output / "nodes_lamfalussy.csv",
-            dtype={"celex": str, "articolo_id": str},
-        )
-        articles = articles.loc[articles["llm_status"].eq("ok")].copy()
-        acts = pd.read_csv(output / "nodes_hybridity.csv", dtype={"celex": str})
-        acts = acts.loc[acts["n_articles"].gt(0)].copy()
-    return articles, acts, load_edges(output)
+def domain_data(domain: str, root=OUTPUT_ROOT) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    output = root / domain
+    articles = pd.read_csv(
+        output / "reaggregated" / "nodes_lamfalussy_byarticle.csv",
+        dtype={"celex": str, "articolo_id": str},
+    )
+    acts = pd.read_csv(
+        output / "reaggregated" / "nodes_hybridity_byarticle.csv",
+        dtype={"celex": str},
+    )
+    acts = acts.loc[acts["n_articles"].gt(0)].copy()
+    if articles.duplicated(["celex", "articolo_id"]).any():
+        raise ValueError(f"Duplicate analytic articles in {domain}")
+    if int(acts.n_articles.sum()) != len(articles):
+        raise ValueError(f"Act/article analytic counts disagree in {domain}")
+    edges = output / "diffusion_edges.csv"
+    return articles, acts, pd.read_csv(edges)
 
 
-def diffusion_sensitivity() -> pd.DataFrame:
+def diffusion_sensitivity(root=OUTPUT_ROOT, domains=DOMAINS) -> pd.DataFrame:
     rows: list[dict[str, object]] = []
-    for domain in DOMAINS:
-        _, acts, edges = domain_data(domain)
-        for restart_weight, weighted in itertools.product(
+    for domain in domains:
+        _, acts, edges = domain_data(domain, root)
+        for propagation_lambda, weighted in itertools.product(
             (0.25, 0.50, 0.75), (False, True)
         ):
             result, transition = diffuse(
                 acts[["celex", *LEVEL_COLUMNS]],
                 edges,
-                restart_weight=restart_weight,
+                restart_weight=propagation_lambda,
                 weighted=weighted,
             )
             rows.append(
                 {
                     "domain": domain,
-                    "lambda": restart_weight,
+                    "lambda": propagation_lambda,
                     "edge_weighting": "stored_weights" if weighted else "unweighted",
                     "n_acts": int(len(acts)),
                     "n_edges": int(len(edges)),
@@ -67,47 +64,26 @@ def diffusion_sensitivity() -> pd.DataFrame:
                         (result["H_global"] - result["H_local"]).mean()
                     ),
                     "canonical_setting": bool(
-                        restart_weight == 0.50 and weighted
+                        propagation_lambda == 0.50 and weighted
                     ),
                 }
             )
     return pd.DataFrame(rows)
 
 
-def splitting_sensitivity() -> pd.DataFrame:
+def splitting_sensitivity(root=OUTPUT_ROOT, domains=DOMAINS) -> pd.DataFrame:
     rows: list[dict[str, object]] = []
-    for domain in DOMAINS:
-        articles, acts, _ = domain_data(domain)
-        baseline_mean = float(acts["hybridity_score"].mean())
+    for domain in domains:
+        articles, acts, _ = domain_data(domain, root)
         for h_threshold, min_articles, min_block, min_improvement in itertools.product(
             (0.30, 0.35, 0.40),
             (6, 8, 10),
             (3, 4, 5),
             (0.25, 0.30, 0.35),
         ):
-            accepted: dict[str, float] = {}
-            candidate_count = 0
-            for act in acts.itertuples(index=False):
-                celex = str(act.celex)
-                if (
-                    float(act.hybridity_score) < h_threshold
-                    or int(act.n_articles) < min_articles
-                ):
-                    continue
-                candidate_count += 1
-                proposal = deterministic_partition(
-                    articles.loc[articles["celex"].astype(str).eq(celex)],
-                    min_block=min_block,
-                    min_improvement=min_improvement,
-                )
-                if proposal is not None:
-                    accepted[celex] = float(proposal["H_after"])
-
-            paired_after = [
-                accepted.get(str(act.celex), float(act.hybridity_score))
-                for act in acts.itertuples(index=False)
-            ]
-            after_mean = float(pd.Series(paired_after).mean())
+            candidates, accepted, baseline_mean, after_mean, reduction = evaluate_partitions(
+                articles, acts, h_threshold, min_articles, min_block, min_improvement
+            )
             rows.append(
                 {
                     "domain": domain,
@@ -115,15 +91,11 @@ def splitting_sensitivity() -> pd.DataFrame:
                     "min_articles": min_articles,
                     "min_block": min_block,
                     "min_improvement": min_improvement,
-                    "n_candidates": candidate_count,
+                    "n_candidates": len(candidates),
                     "n_accepted_pre_validation": len(accepted),
                     "H_before_paired": baseline_mean,
                     "H_after_paired": after_mean,
-                    "relative_reduction": (
-                        (baseline_mean - after_mean) / baseline_mean
-                        if baseline_mean
-                        else 0.0
-                    ),
+                    "relative_reduction": reduction,
                     "canonical_thresholds": bool(
                         h_threshold == 0.35
                         and min_articles == 8
@@ -136,16 +108,16 @@ def splitting_sensitivity() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def write_summary(diffusion: pd.DataFrame, splitting: pd.DataFrame) -> None:
+def write_summary(diffusion: pd.DataFrame, splitting: pd.DataFrame, folder, domains) -> None:
     lines = [
         "# Sensitivity analysis",
         "",
         "All calculations use cached classifications and make no API calls.",
-        "Diffusion varies the restart weight and whether stored relation weights are used.",
-        "Splitting varies the four deterministic proposal thresholds; it does not rerun the historical LLM validation stage.",
+    "Diffusion varies the propagation lambda (restart is 1-lambda) and assigns either stored weights or weight one to each deduplicated typed edge.",
+        "Splitting varies the four deterministic partition thresholds for the paired local outcome.",
         "",
     ]
-    for domain in DOMAINS:
+    for domain in domains:
         d_domain = diffusion.loc[diffusion["domain"].eq(domain)]
         s_domain = splitting.loc[splitting["domain"].eq(domain)]
         canonical_d = d_domain.loc[d_domain["canonical_setting"]].iloc[0]
@@ -161,22 +133,23 @@ def write_summary(diffusion: pd.DataFrame, splitting: pd.DataFrame) -> None:
                 "",
             ]
         )
-    (ROBUSTNESS_DIR / "README.md").write_text("\n".join(lines), encoding="utf-8")
+    (folder / "README.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def main() -> None:
-    ROBUSTNESS_DIR.mkdir(parents=True, exist_ok=True)
-    diffusion = diffusion_sensitivity()
-    splitting = splitting_sensitivity()
-    diffusion.to_csv(ROBUSTNESS_DIR / "diffusion_sensitivity.csv", index=False)
-    splitting.to_csv(ROBUSTNESS_DIR / "splitting_sensitivity.csv", index=False)
-    write_summary(diffusion, splitting)
+def run_sensitivity(root=OUTPUT_ROOT, domains=DOMAINS) -> None:
+    folder = root / "robustness"
+    folder.mkdir(parents=True, exist_ok=True)
+    diffusion = diffusion_sensitivity(root, domains)
+    splitting = splitting_sensitivity(root, domains)
+    diffusion.to_csv(folder / "diffusion_sensitivity.csv", index=False)
+    splitting.to_csv(folder / "splitting_sensitivity.csv", index=False)
+    write_summary(diffusion, splitting, folder, domains)
     print(
         f"Wrote {len(diffusion)} diffusion scenarios and "
-        f"{len(splitting)} splitting scenarios to {ROBUSTNESS_DIR}."
+        f"{len(splitting)} splitting scenarios to {folder}."
     )
 
 
 if __name__ == "__main__":
-    main()
+    run_sensitivity()
 

@@ -11,7 +11,7 @@ import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROCUREMENT = ROOT / "data" / "output" / "appalti_it"
+PROCUREMENT = ROOT / "data" / "snapshots" / "appalti_it"
 PROVENANCE = ROOT / "data" / "provenance"
 EU_SNAPSHOTS = ROOT / "data" / "snapshots" / "2026-04" / "eurlex"
 DECLARED_RETRIEVAL_MONTH = "2026-04"
@@ -56,9 +56,13 @@ def build_eu_snapshots() -> list[Path]:
             "segments": json.loads(row.get("segments", "[]") or "[]"),
         }
         path = EU_SNAPSHOTS / f"{celex}.json"
-        path.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        if path.exists():
+            if json.loads(path.read_text(encoding="utf-8")) != payload:
+                raise ValueError(f"Archived EU snapshot differs from current cache: {path}")
+        else:
+            path.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
         paths.append(path)
     return paths
 
@@ -118,45 +122,47 @@ def build_manifest() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build_analysis_checksums() -> pd.DataFrame:
-    paths = [
-        ROOT / "notebooks" / "prompt.txt",
-        ROOT / "appalti_it_network.html",
-        ROOT / "heatmaps.json",
-        ROOT / "splits.json",
-        PROCUREMENT / "nodes_hybridity.csv",
-        PROCUREMENT / "nodes_diffusion.csv",
-        PROCUREMENT / "nodes_lamfalussy.csv",
-        PROCUREMENT / "edges_it_internal.csv",
-        PROCUREMENT / "edges_eu_it.csv",
-        ROOT / "data" / "output" / "fdi_screening" / "reaggregated" / "nodes_hybridity_byarticle.csv",
-        ROOT / "data" / "output" / "fdi_screening" / "reaggregated" / "splitting_byarticle.csv",
-    ]
-    rows = []
-    for path in paths:
-        if path.exists():
-            rows.append(
-                {
-                    "relative_path": path.relative_to(ROOT).as_posix(),
-                    "size_bytes": path.stat().st_size,
-                    "sha256": sha256(path),
-                }
-            )
-    return pd.DataFrame(rows)
+def text_hash(path):
+    """Normalize checkout line endings for the study input inventory."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def main() -> None:
+def inventory(folder):
+    return {p.relative_to(ROOT).as_posix(): text_hash(p)
+            for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+def portable_evidence(source, destination):
+    """Import reviewed ledgers using verified repository paths or article IDs."""
+    table = pd.read_csv(source, dtype=str, keep_default_na=False)
+    for i, row in table.iterrows():
+        name = row.source_file.replace(chr(92), "/").split("/")[-1]
+        if not name.endswith((".html", ".csv")):
+            continue
+        if name.endswith(".html"):
+            path = PROCUREMENT / "raw" / name
+        elif name == "edges_eu_it.csv":
+            path = PROCUREMENT / name
+        else:
+            path = PROVENANCE / "procurement" / (
+                "initial_edges_it_internal.csv" if name == "edges_it_internal.csv" else name)
+        if sha256(path) != row.source_file_sha256:
+            raise ValueError(f"Evidence source mismatch for {name}")
+        table.at[i, "source_file"] = path.relative_to(ROOT).as_posix()
+    table.to_csv(destination, index=False)
+
+
+def main():
     PROVENANCE.mkdir(parents=True, exist_ok=True)
-    manifest = build_manifest()
-    manifest.to_csv(PROVENANCE / "source_manifest_sha256.csv", index=False)
-    checksums = build_analysis_checksums()
-    checksums.to_csv(PROVENANCE / "analysis_files_sha256.csv", index=False)
-    print(
-        f"Manifested {len(manifest)} source snapshots and "
-        f"{len(checksums)} analysis artefacts."
-    )
+    build_manifest().to_csv(PROVENANCE / "source_manifest_sha256.csv", index=False)
+    inputs = inventory(ROOT / "data/snapshots")
+    inputs.update(inventory(PROVENANCE / "procurement"))
+    inputs.update(inventory(ROOT / "prompts"))
+    for name, records in [("study_inputs", inputs),
+                          ("classifications", inventory(ROOT / "data/classifications"))]:
+        (PROVENANCE / f"{name}.json").write_text(
+            json.dumps(records, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
     main()
-
