@@ -30,12 +30,13 @@ CELEX = 'dlgs_59_2010'
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR   = os.path.dirname(SCRIPT_DIR)
+DATA_DIR = os.environ.get("FIGURE_DATA_DIR", os.path.join(ROOT_DIR, "data/output/luna/appalti_it"))
 
 # ── Data ──────────────────────────────────────────────────────────────────────
-with open(os.path.join(ROOT_DIR, 'data/output/appalti_it/splits.json'), 'r', encoding='utf-8') as fh:
+with open(os.path.join(DATA_DIR, 'splits.json'), 'r', encoding='utf-8') as fh:
     sp = json.load(fh)
 
-hyb     = pd.read_csv(os.path.join(ROOT_DIR, 'data', 'output', 'appalti_it', 'nodes_hybridity.csv'))
+hyb     = pd.read_csv(os.path.join(DATA_DIR, 'nodes_hybridity.csv'))
 act_row = hyb[hyb['celex'] == CELEX].iloc[0]
 
 n_sub   = int(act_row.get('n_articles',   0))
@@ -142,6 +143,6 @@ fig.tight_layout()
 # ── Save ──────────────────────────────────────────────────────────────────────
 for ext in ('pdf', 'png'):
     path = os.path.join(SCRIPT_DIR, f'fig_4_5_dlgs59_split.{ext}')
-    fig.savefig(path, dpi=300, bbox_inches='tight')
+    fig.savefig(path, dpi=300, bbox_inches='tight', metadata={"Title": os.environ.get("FIGURE_MODEL", "GPT-6 Luna")})
     print(f'Saved: {path}')
 plt.close(fig)

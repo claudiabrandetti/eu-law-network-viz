@@ -26,12 +26,13 @@ plt.rcParams.update({
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR   = os.path.dirname(SCRIPT_DIR)
+DATA_DIR = os.environ.get("FIGURE_DATA_DIR", os.path.join(ROOT_DIR, "data/output/luna/appalti_it"))
 
 COL_BEF = '#e09020'   # orange — before splitting
 COL_AFT = '#2a7fc9'   # blue   — after  splitting
 
 # ── Data ──────────────────────────────────────────────────────────────────────
-with open(os.path.join(ROOT_DIR, 'data/output/appalti_it/splits.json'), 'r', encoding='utf-8') as fh:
+with open(os.path.join(DATA_DIR, 'splits.json'), 'r', encoding='utf-8') as fh:
     sp = json.load(fh)
 
 meta   = sp['meta']
@@ -120,7 +121,7 @@ ax.legend(handles=[
            markersize=7, label='$H_{\\mathrm{loc}}$ before splitting'),
     Line2D([0], [0], marker='o', color='w', markerfacecolor=COL_AFT,
            markersize=7, label='$H_{\\mathrm{loc}}$ after splitting'),
-], loc='lower left', fontsize=9.2, frameon=False)
+], loc='upper center', bbox_to_anchor=(0.5, -0.10), ncol=2, fontsize=9.2, frameon=False)
 
 ax.spines['left'].set_visible(False)
 ax.spines['top'].set_visible(False)
@@ -134,6 +135,6 @@ fig.tight_layout()
 # ── Save ──────────────────────────────────────────────────────────────────────
 for ext in ('pdf', 'png'):
     path = os.path.join(SCRIPT_DIR, f'fig_4_4_splitting_effect.{ext}')
-    fig.savefig(path, dpi=300, bbox_inches='tight')
+    fig.savefig(path, dpi=300, bbox_inches='tight', metadata={"Title": os.environ.get("FIGURE_MODEL", "GPT-6 Luna")})
     print(f'Saved: {path}')
 plt.close(fig)

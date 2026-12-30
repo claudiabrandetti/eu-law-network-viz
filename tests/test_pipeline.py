@@ -12,14 +12,71 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from analysis_core import (aggregate_acts, deterministic_partition, diffuse, load_edges,
-                           normalized_entropy, provision_token_counts, reaggregate_fragments)
-from classification import Config, Unit, checkpoint, parse_response, prompt_text, request
-from corpus import FDI, PROC, INPUTS, targets, inference_units
-from normattiva import article_pages
-from post_split_routing import _article_endpoint, deduplicate_edges, documentary_routes
-from rebuild_offline import calculate, partitions, route_network, verify_inputs, induced_edges
+from scripts.analysis.analysis_core import (aggregate_acts, deterministic_partition, diffuse, load_edges,
+                           evaluate_partitions, normalized_entropy, provision_token_counts,
+                           reaggregate_fragments)
+from scripts.classification.classification import (Config, Unit, checkpoint, coded_template, parse_response, prompt_text, request,
+                            unassigned_summary)
+from scripts.acquisition.corpus import FDI, PROC, INPUTS, targets, inference_units
+from scripts.acquisition.normattiva import article_pages
+from scripts.analysis.post_split_routing import _article_endpoint, deduplicate_edges, documentary_routes
+from scripts.utilities.rebuild_offline import calculate, partitions, route_network, verify_inputs, induced_edges
+from scripts.analysis.compare_luna_qwen import word_agreement
+from scripts.analysis.sensitivity_analysis import diffusion_sensitivity_data, splitting_sensitivity_data
+
+
+class CrossModelRobustnessTests(unittest.TestCase):
+    def test_word_agreement_counts_abstentions_and_exact_boundaries(self):
+        qwen = {"act": [{"id": "1", "txt": "one two three four", "provisions": [
+            {"start": 1, "end": 2, "label": "L1"},
+            {"start": 3, "end": 4, "label": "unassigned"}]}]}
+        luna = {"act": [{"id": "1", "txt": "one two three four", "provisions": [
+            {"start": 1, "end": 1, "label": "L1"},
+            {"start": 2, "end": 2, "label": "L2"},
+            {"start": 3, "end": 4, "label": "unassigned"}]}]}
+        result = word_agreement(qwen, luna)
+        self.assertEqual(result["word_count_including_abstentions"], 4)
+        self.assertEqual(result["jointly_assigned_word_count"], 2)
+        self.assertEqual(result["confusion_qwen_rows_luna_columns"][0][1], 1)
+        self.assertEqual(result["confusion_qwen_rows_luna_columns"][4][4], 2)
+        self.assertAlmostEqual(result["boundary_f1"], 2 / 3)
+        self.assertAlmostEqual(result["agreement_pct_among_jointly_assigned"], 50)
+
+    def test_sensitivity_grids_reuse_canonical_functions(self):
+        articles = pd.DataFrame([
+            {"celex": "a", "articolo_id": str(i), "lamf_L1": 100., "lamf_L2": 0.,
+             "lamf_L3": 0., "lamf_L4": 0., "entropy": 0., "dominant_lamf": "L1"}
+            for i in range(1, 9)
+        ])
+        acts = pd.DataFrame([{"celex": "a", "n_articles": 8, "hybridity_score": .5,
+                              "lamf_L1": 100., "lamf_L2": 0., "lamf_L3": 0., "lamf_L4": 0.}])
+        edges = pd.DataFrame(columns=["src_slug", "dst_slug", "type", "family", "w"])
+        self.assertEqual(len(diffusion_sensitivity_data("d", articles, acts, edges,
+                                                        model="qwen", sample="matched")), 6)
+        grid = splitting_sensitivity_data("d", articles, acts, model="qwen", sample="matched")
+        self.assertEqual(len(grid), 81)
+        self.assertEqual(int(grid.canonical_thresholds.sum()), 1)
+
+    def test_cached_splitting_grid_matches_reference_evaluator(self):
+        profiles = []
+        for i in range(12):
+            l1 = 90 - i * 5
+            l2 = i * 5
+            profiles.append({"celex": "a", "articolo_id": str(i + 1), "lamf_L1": float(l1),
+                "lamf_L2": float(l2), "lamf_L3": 0., "lamf_L4": 10.,
+                "entropy": normalized_entropy([l1, l2, 0, 10]),
+                "dominant_lamf": max(("L1", "L2", "L3", "L4"),
+                                     key=lambda level: {"L1": l1, "L2": l2, "L3": 0, "L4": 10}[level])})
+        articles = pd.DataFrame(profiles)
+        acts = aggregate_acts(articles)
+        grid = splitting_sensitivity_data("d", articles, acts, model="qwen", sample="matched")
+        for row in grid.itertuples(index=False):
+            _, _, before, after, reduction = evaluate_partitions(
+                articles, acts, row.hybridity_threshold, row.min_articles,
+                row.min_block, row.min_improvement)
+            self.assertAlmostEqual(row.H_before_paired, before)
+            self.assertAlmostEqual(row.H_after_paired, after)
+            self.assertAlmostEqual(row.relative_reduction, reduction)
 
 
 class DocumentaryRoutingTests(unittest.TestCase):
@@ -118,27 +175,82 @@ class Classification(unittest.TestCase):
         self.u = Unit("A", "1", "one\ttwo\nthird", "context")
         self.raw = reply(self.u, [span()])
 
-    def test_validation_prompt_preserves_local_edits(self):
-        from classification import prepare_validation
-        with tempfile.TemporaryDirectory() as tmp, patch("classification.ROOT", Path(tmp)):
-            source = Path(tmp) / "prompts/classification.txt"
-            alias = Path(tmp) / "notebooks/prompt.txt"
-            source.parent.mkdir()
-            alias.parent.mkdir()
-            source.write_bytes(b"first\nsecond\n")
-            prepare_validation()
-            self.assertEqual(alias.read_bytes(), source.read_bytes())
-            alias.write_bytes(b"first\r\nsecond\r\n")
-            prepare_validation()
-            prepare_validation()
-            self.assertEqual(alias.read_bytes(), source.read_bytes())
-            alias.write_bytes(b"edited\r\n")
-            with self.assertRaisesRegex(ValueError, "Stale validation prompt"):
-                prepare_validation()
-            self.assertEqual(alias.read_bytes(), b"edited\r\n")
+    def test_unassigned_reason_codes_and_legacy_compatibility(self):
+        for reason in ("MULTIPLE_FUNCTIONS: L1 and L4 coexist",
+                       "INSUFFICIENT_CONTEXT: Missing antecedent",
+                       "UNDETERMINED_FUNCTION: Function unclear",
+                       "NO_SUBSTANTIVE_CONTENT: Editorial notice"):
+            item = dict(span(label="unassigned"), reason=reason)
+            self.assertEqual(parse_response(self.u, reply(self.u, [item]), "stop", reason_codes=True), [item])
+        for reason in ("legacy", "MULTIPLE_FUNCTIONS: L1", "NO_SUBSTANTIVE_CONTENT:",
+                       "OTHER: Unknown", "TECHNICAL_ERROR: Processing failed"):
+            item = dict(span(label="unassigned"), reason=reason)
+            with self.assertRaises(ValueError):
+                parse_response(self.u, reply(self.u, [item]), "stop", reason_codes=True)
+            self.assertEqual(parse_response(self.u, reply(self.u, [item]), "stop"), [item])
+
+    def test_coded_prompt_matches_validator_and_legacy_prompt_is_uncoded(self):
+        template = prompt_text()
+        self.assertTrue(coded_template(template))
+        self.assertFalse(coded_template(prompt_text("gpt41mini_v1")))
+        with self.assertRaisesRegex(ValueError, "do not match the validator"):
+            coded_template(template.replace("UNDETERMINED_FUNCTION:", "TECHNICAL_ERROR:"))
+
+    def test_reason_summary_preserves_source_and_denominator(self):
+        rows = [dict(resolved_words=10, unassigned_words=[
+            dict(source="llm", reason="MULTIPLE_FUNCTIONS", words=2),
+            dict(source="deterministic", reason="NO_SUBSTANTIVE_CONTENT", words=1)]),
+            dict(resolved_words=0, unassigned_words=[])]
+        result = unassigned_summary(rows)
+        self.assertEqual(result["resolved_words"], 10)
+        self.assertEqual(result["unresolved_units"], 1)
+        self.assertEqual({(r["source"], r["reason"]): r["share_of_resolved_words"]
+                          for r in result["counts"] if r["words"]},
+                         {("llm", "MULTIPLE_FUNCTIONS"): .2,
+                          ("deterministic", "NO_SUBSTANTIVE_CONTENT"): .1})
+        self.assertEqual(len(result["counts"]), 6)
+
+    def test_unassigned_provenance_counts_source_positions(self):
+        from scripts.classification.classification import validated_units
+        u = replace(self.u, notices=((2, 2, "editorial notice"),))
+        spans = [dict(span(1, 1, "unassigned"), reason="MULTIPLE_FUNCTIONS: L1 and L4"),
+                 dict(span(2, 2, "unassigned"), reason="editorial notice"),
+                 dict(span(3, 3, "unassigned"), reason="structural marker")]
+        with patch("scripts.acquisition.corpus.structural_positions", return_value={u.id: {3: "structural marker"}}), \
+             patch("scripts.classification.classification.checkpoint", return_value=spans), \
+             patch("scripts.classification.classification.resolve_response", return_value=spans):
+            row = next(validated_units([u], "test-cache", Config()))[2]
+        counts = {(x["source"], x["reason"]): x["words"] for x in row["unassigned_words"]}
+        self.assertEqual(counts, {("llm", "MULTIPLE_FUNCTIONS"): 1,
+                                  ("deterministic", "NO_SUBSTANTIVE_CONTENT"): 2})
+
+    def test_packed_archive_inventory_and_read_only_members(self):
+        from scripts import ROOT
+        from scripts.utilities.archive_io import open_archive, ZipPath
+        from scripts.utilities.build_provenance_manifest import historical_inventory
+        for name in ("luna", "institutional_alignment_luna", "historical"):
+            folder = ROOT / "data/archives" / name
+            self.assertEqual([p.name for p in folder.iterdir()], ["records.zip"])
+            self.assertIsInstance(open_archive(folder), ZipPath)
+        expected = json.loads((ROOT / "data/provenance/classifications.json").read_bytes())
+        self.assertEqual(historical_inventory(), expected)
+
+    def test_archived_prompt_matches_study_manifest(self):
+        from scripts.classification.classification import ROOT
+        from scripts.utilities.build_provenance_manifest import text_hash
+        manifest = json.loads((ROOT / "data/provenance/study_inputs.json").read_text())
+        self.assertEqual(text_hash(ROOT / "prompts/classification_gpt41mini_v1.txt"),
+                         manifest["prompts/classification.txt"])
+        self.assertNotEqual(prompt_text(), prompt_text("gpt41mini_v1"))
+
+    def test_definitive_archive_manifests(self):
+        from scripts.classification.classification import ROOT
+        from scripts.utilities.build_provenance_manifest import verify_archive
+        for name in ("luna", "institutional_alignment_luna"):
+            self.assertTrue(verify_archive(ROOT / "data/archives" / name))
 
     def test_recovery_keeps_only_unambiguous_positions(self):
-        from classification import normalize_partition
+        from scripts.classification.classification import normalize_partition
         rows = [span(1,2), span(3,2,"unassigned"), span(2,3)]
         result = normalize_partition(rows, 3, {})
         self.assertEqual(provision_token_counts(result, self.u.text)["L1"], 3)
@@ -156,7 +268,7 @@ class Classification(unittest.TestCase):
             parse_response(self.u, self.raw, "length", structural={})
 
     def test_recovery_preserves_primary_record(self):
-        from classification import resolve_response
+        from scripts.classification.classification import resolve_response
         client = Mock()
         def response(raw):
             return SimpleNamespace(model="test", usage=None, choices=[
@@ -217,6 +329,17 @@ class Classification(unittest.TestCase):
             self.assertNotIn("private response body", saved)
             self.assertIsNone(checkpoint(self.u, Config(), prompt_text(), cache, client=client))
             client.chat.completions.create.assert_called_once()
+        body_client = Mock()
+        body_error = RuntimeError("private response body")
+        body_error.status_code = 401
+        body_error.body = {"error": {"code": "ip_not_authorized", "message": "private response body"}}
+        body_client.chat.completions.create.side_effect = body_error
+        with tempfile.TemporaryDirectory() as cache:
+            with self.assertRaisesRegex(RuntimeError, "401, code ip_not_authorized"):
+                checkpoint(self.u, Config(), prompt_text(), cache, client=body_client)
+            saved = next(Path(cache).rglob("*.json")).read_text(encoding="utf-8")
+            self.assertIn("ip_not_authorized", saved)
+            self.assertNotIn("private response body", saved)
 
     def test_checkpoint_and_retry(self):
         client = Mock()
@@ -224,7 +347,7 @@ class Classification(unittest.TestCase):
             return SimpleNamespace(model="test", usage=None, choices=[
                 SimpleNamespace(message=SimpleNamespace(content=self.raw), finish_reason=reason)])
         client.chat.completions.create.side_effect = [response("length"), response("stop")]
-        with tempfile.TemporaryDirectory() as cache, patch("classification.time.sleep"):
+        with tempfile.TemporaryDirectory() as cache, patch("scripts.classification.classification.time.sleep"):
             t, c = prompt_text(), Config()
             result = checkpoint(self.u,c,t,cache,client=client,max_attempts=2)
             self.assertEqual(result, [span()])
@@ -250,7 +373,7 @@ class Classification(unittest.TestCase):
             reaggregate_fragments(units,replies)
 
     def test_resume_after_rejection(self):
-        from classification import run_once, pending_path
+        from scripts.classification.classification import run_once, pending_path
         client = Mock()
         error = RuntimeError("rejected")
         error.status_code = 429
@@ -270,7 +393,7 @@ class Classification(unittest.TestCase):
             self.assertEqual(client.chat.completions.create.call_count, 2)
 
     def test_explicit_reopening(self):
-        from classification import archive_rejection, run_once
+        from scripts.classification.classification import archive_rejection, run_once
         client = Mock()
         error = RuntimeError("rejected")
         error.status_code = 429
@@ -290,7 +413,7 @@ class Classification(unittest.TestCase):
                 run_once(*args)
 
     def test_editorial_notices(self):
-        from corpus import WHOLE_NOTICE, notice_ranges
+        from scripts.acquisition.corpus import WHOLE_NOTICE, notice_ranges
         self.assertTrue(WHOLE_NOTICE.fullmatch("((ARTICOLO ABROGATO DAL D.LGS. 18 APRILE 2016, N. 50 ))"))
         self.assertFalse(WHOLE_NOTICE.fullmatch("Il presente articolo abroga il decreto."))
         self.assertFalse(notice_ranges("1. Il comma 2 è abrogato."))
@@ -310,7 +433,7 @@ class Classification(unittest.TestCase):
 
     def test_structured_boundaries(self):
         from bs4 import BeautifulSoup
-        from corpus import split_article
+        from scripts.acquisition.corpus import split_article
         paragraphs = BeautifulSoup('<p><b class="pointedList-first-akn">a b</b>'
                                    '<b class="pointedList-rest-akn">c d</b></p><p>e</p>',
                                    'html.parser').find_all('p')
@@ -322,7 +445,7 @@ class Classification(unittest.TestCase):
             split_article(replace(u, text="Heading a b x d e"), paragraphs, limit=3)
 
     def test_segmented_rebuild(self):
-        from rebuild_offline import verified_profiles
+        from scripts.utilities.rebuild_offline import verified_profiles
         whole = replace(self.u, text="one two three four")
         control = replace(self.u, article="2")
         parts = [replace(whole, text="one two three", fragment="_p1"),
@@ -333,9 +456,9 @@ class Classification(unittest.TestCase):
                 audit.update(status=state[0])
                 return [span(1, 1, "level_2")] if state[0] == "valid" else None
             return [span()]
-        with patch("rebuild_offline.targets", return_value=[whole, control]), \
-                patch("rebuild_offline.inference_units", return_value=parts), \
-                patch("classification.checkpoint", side_effect=read):
+        with patch("scripts.utilities.rebuild_offline.targets", return_value=[whole, control]), \
+                patch("scripts.utilities.rebuild_offline.inference_units", return_value=parts), \
+                patch("scripts.classification.classification.checkpoint", side_effect=read):
             articles, maps = verified_profiles(PROC, None, Config())
             self.assertEqual(len(articles), 2)
             self.assertEqual(articles.iloc[0].lamf_L1, 75)
@@ -350,7 +473,7 @@ class Classification(unittest.TestCase):
                 verified_profiles(PROC, None, Config())
 
     def test_long_article_reuse(self):
-        from classification import run_once
+        from scripts.classification.classification import run_once
         u = replace(self.u, act="l_145_2018", article="art1")
         client = Mock()
         client.chat.completions.create.return_value = SimpleNamespace(
@@ -368,11 +491,11 @@ class Classification(unittest.TestCase):
             self.assertEqual(audit["identity"]["config"]["max_completion_tokens"], 32768)
 
     def test_one_domain_per_run(self):
-        from classification import infer
+        from scripts.classification.classification import infer
         for domain in (PROC, FDI):
-            with patch("rebuild_offline.verify_inputs") as verify, \
-                    patch("corpus.targets", return_value=[self.u]) as load, \
-                    patch("classification.infer_units") as run:
+            with patch("scripts.utilities.rebuild_offline.verify_inputs") as verify, \
+                    patch("scripts.acquisition.corpus.targets", return_value=[self.u]) as load, \
+                    patch("scripts.classification.classification.infer_units") as run:
                 infer(cache=Path("work/test"), limit=1, ceiling=1, domain=domain)
                 verify.assert_called_once_with(domain)
                 load.assert_called_once_with(domain)
@@ -391,7 +514,7 @@ class Classification(unittest.TestCase):
             self.assertEqual("data/snapshots/fdi_screening.csv" in manifest, domain == FDI)
 
     def test_paid_runner_guard(self):
-        from classification import run_once
+        from scripts.classification.classification import run_once
         client = Mock()
         client.chat.completions.create.return_value = SimpleNamespace(
             model="test", usage=SimpleNamespace(model_dump=lambda: dict(prompt_tokens=250, completion_tokens=100)),
@@ -405,22 +528,22 @@ class Classification(unittest.TestCase):
             client.chat.completions.create.assert_called_once()
 
     def test_failed_response_excluded_but_missing_blocks(self):
-        from rebuild_offline import verified_profiles
+        from scripts.utilities.rebuild_offline import verified_profiles
         second = replace(self.u,article="2")
         client = Mock()
         client.chat.completions.create.return_value = SimpleNamespace(
             model="test", usage=None, choices=[SimpleNamespace(message=SimpleNamespace(content=self.raw),finish_reason="stop")])
-        with tempfile.TemporaryDirectory() as folder, patch("rebuild_offline.targets",return_value=[self.u,second]):
-            checkpoint(self.u,Config(),prompt_text(),folder,client=client)
+        with tempfile.TemporaryDirectory() as folder, patch("scripts.utilities.rebuild_offline.targets",return_value=[self.u,second]):
+            checkpoint(self.u,Config(),prompt_text("gpt41mini_v1"),folder,client=client)
             with self.assertRaises(ValueError):
                 verified_profiles(FDI,folder,Config())
-            checkpoint(second,Config(),prompt_text(),folder,client=client)
+            checkpoint(second,Config(),prompt_text("gpt41mini_v1"),folder,client=client)
             articles, _ = verified_profiles(FDI,folder,Config())
             self.assertEqual(len(articles),1)
             self.assertEqual(articles.attrs["failures"][0]["article_id"],"2")
 
     def test_pre_comma_text(self):
-        from normattiva import structured_body
+        from scripts.acquisition.normattiva import structured_body
         for following in ("", "Second"):
             html = ('<div class="bodyTesto"><div class="article-pre-comma-text-akn">First</div>'
                     f'<div class="art-commi-div-akn">{following}</div>'
@@ -494,7 +617,7 @@ class Measurements(unittest.TestCase):
 class StudyRegression(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from rebuild_offline import rebuild
+        from scripts.utilities.rebuild_offline import rebuild
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.stage = Path(temp.name)
@@ -515,7 +638,7 @@ class StudyRegression(unittest.TestCase):
             self.assertEqual(len(edges.drop_duplicates(["src_slug","dst_slug"])), 61 if domain == PROC else 17)
 
     def test_coverage_and_endpoints(self):
-        from post_split_routing import act_of
+        from scripts.analysis.post_split_routing import act_of
         for domain, split in self.splits.items():
             ids = {x["celex"] for x in split["post_scores"]}
             links = split["edges_after"]

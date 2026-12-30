@@ -1,0 +1,10 @@
+document_id,family,group,units,words,replacement_chars,source_hash_ok,text_hash_ok,unit_count_ok,nonempty_units,no_replacement_char,body_unit_count
+mifid_framework,MiFID,framework,99,58715,0,True,True,True,True,True,99
+mifid_technical,MiFID,technical_measure,96,35714,0,True,True,True,True,True,96
+mifid_guideline,MiFID,guideline,112,12864,0,True,True,True,True,True,112
+mar_framework,MAR,framework,43,25379,0,True,True,True,True,True,43
+mar_technical,MAR,technical_measure,7,1838,0,True,True,True,True,True,7
+mar_guideline,MAR,guideline,21,1219,0,True,True,True,True,True,21
+emir_framework,EMIR,framework,144,79264,0,True,True,True,True,True,144
+emir_technical,EMIR,technical_measure,13,12914,0,True,True,True,True,True,13
+emir_guideline,EMIR,guideline,696,65982,0,True,True,True,True,True,696

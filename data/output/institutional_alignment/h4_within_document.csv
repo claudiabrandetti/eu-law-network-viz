@@ -1,0 +1,4 @@
+hypothesis,document_id,family,eligible_units_scored,remaining_units_scored,selected_mean_L4_pct,remaining_mean_L4_pct,selected_mean_L4_heading_excluded_pct,remaining_mean_L4_heading_excluded_pct,paired_difference_pp,heading_excluded_paired_difference_pp,interpretation
+H4,emir_framework,EMIR,16,127,71.11353313367479,12.277433960333331,71.04939888653006,12.244287293938932,58.83609917334146,58.805111592591125,exploratory; headings visible in classifier input
+H4,mar_framework,MAR,2,39,100.0,10.388559097574717,100.0,10.398348453696462,89.61144090242529,89.60165154630354,exploratory; headings visible in classifier input
+H4,mifid_framework,MiFID,7,88,66.76370970056084,9.698167234199675,66.4834630183779,9.754824369732574,57.065542466361165,56.72863864864533,exploratory; headings visible in classifier input

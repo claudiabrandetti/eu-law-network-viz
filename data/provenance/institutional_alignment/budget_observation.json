@@ -1,0 +1,9 @@
+{
+  "initial_credit_usd": 6.38,
+  "standard_usage_usd": 2.82450035,
+  "unsettled_reserved_usd": 0.0,
+  "source": "work/phase0f2-luna-plan/live_summary.json",
+  "observed_date": "2026-12-30",
+  "status": "complete",
+  "note": "Pinned local budget observation for reproducible preparation. Re-read the live ledger and provider balance before any future classification run."
+}

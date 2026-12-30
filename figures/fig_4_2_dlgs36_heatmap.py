@@ -4,11 +4,7 @@ Figure 4.2 — Article-by-level heatmap, D.Lgs. 36/2023.
 
 Layout: [Book band | article-by-level heatmap | Mean L1 per Book panel]
 
-The right panel makes the argument visible: L1 (framework language) is NOT
-concentrated at the head of the code — its per-Book mean is lowest in Book II
-(the main procurement body) and highest in Books III-IV (sector-specific /
-PPP books), demonstrating persistent framework density across all structural
-levels of the code.
+The right panel reports the mean L1 share for each book of the act.
 
 Book structure (confirmed from official HTML TOC):
   Book I   arts  1-47   Dei principi, digitalizzazione, programmazione, progettazione
@@ -63,8 +59,9 @@ BOOKS = [
 # ── Load data ──────────────────────────────────────────────────────────────────
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR   = os.path.dirname(SCRIPT_DIR)
+DATA_DIR = os.environ.get("FIGURE_DATA_DIR", os.path.join(ROOT_DIR, "data/output/luna/appalti_it"))
 
-with open(os.path.join(ROOT_DIR, 'data/output/appalti_it/heatmaps.json'), 'r', encoding='utf-8') as fh:
+with open(os.path.join(DATA_DIR, 'heatmaps.json'), 'r', encoding='utf-8') as fh:
     heatmaps = json.load(fh)
 
 raw = heatmaps['dlgs_36_2023']
@@ -253,7 +250,7 @@ for bi, (lo, hi, bname, _) in enumerate(BOOKS):
 
 # ── Mean L1 per Book panel ─────────────────────────────────────────────────────
 L1_COL   = hex_to_rgb(TIER_HEX['L1'])
-X_MAX    = 45.0   # x-axis ceiling (%)
+X_MAX    = 100.0  # Functional shares are percentages.
 REF_COL  = '#888888'
 
 ax_l1.set_xlim(0, X_MAX)
@@ -297,8 +294,8 @@ for bi in range(1, len(BOOKS)):
     ax_l1.axhline(y=sep, color='#3a3a3a', linewidth=0.5, alpha=0.5, zorder=3)
 
 # X-axis ticks at bottom only
-ax_l1.set_xticks([0, 10, 20, 30, 40])
-ax_l1.set_xticklabels(['0', '10', '20', '30', '40'],
+ax_l1.set_xticks([0, 25, 50, 75, 100])
+ax_l1.set_xticklabels(['0', '25', '50', '75', '100'],
                        fontsize=8.0, fontfamily='serif', color='#222222')
 ax_l1.tick_params(axis='x', which='both', bottom=True, top=False,
                   length=3, direction='out', pad=3)
@@ -353,8 +350,8 @@ os.makedirs(out_dir, exist_ok=True)
 pdf_path = os.path.join(out_dir, 'fig_4_2_dlgs36_heatmap.pdf')
 png_path = os.path.join(out_dir, 'fig_4_2_dlgs36_heatmap.png')
 
-fig.savefig(pdf_path, dpi=300, bbox_inches='tight')
-fig.savefig(png_path, dpi=300, bbox_inches='tight')
+fig.savefig(pdf_path, dpi=300, bbox_inches='tight', metadata={"Title": os.environ.get("FIGURE_MODEL", "GPT-6 Luna")})
+fig.savefig(png_path, dpi=300, bbox_inches='tight', metadata={"Title": os.environ.get("FIGURE_MODEL", "GPT-6 Luna")})
 
 print(f'\nSaved:')
 print(f'  {pdf_path}')

@@ -1,0 +1,36 @@
+document_id,family,group,unit_id,heading,decision,rule_match
+mifid_framework,MiFID,framework,art_22,General obligation in respect of on-going supervision,candidate_review,official heading keyword
+mifid_framework,MiFID,framework,art_31,Monitoring of compliance with the rules of the MTF or the OTF and with other legal obligations,candidate_review,official heading keyword
+mifid_framework,MiFID,framework,art_54,Monitoring of compliance with the rules of the regulated market and with other legal obligations,candidate_review,official heading keyword
+mifid_framework,MiFID,framework,art_69,Supervisory powers,candidate_review,official heading keyword
+mifid_framework,MiFID,framework,art_70,Sanctions for infringements,candidate_review,official heading keyword
+mifid_framework,MiFID,framework,art_72,Exercise of supervisory powers and powers to impose sanctions,candidate_review,official heading keyword
+mifid_framework,MiFID,framework,art_80,"Cooperation between competent authorities in supervisory activities, for on-site verifications or investigations",candidate_review,official heading keyword
+mifid_technical,MiFID,technical_measure,art_22,Compliance,candidate_review,official heading keyword
+mifid_guideline,MiFID,guideline,guideline_7_7,IV. Compliance and reporting obligations,candidate_review,official heading keyword
+mifid_guideline,MiFID,guideline,guideline_8_8,IV. Compliance and reporting obligations,candidate_review,official heading keyword
+mifid_guideline,MiFID,guideline,guideline_9_9,IV. Compliance and reporting obligations,candidate_review,official heading keyword
+mifid_guideline,MiFID,guideline,guideline_10_10,IV. Compliance and reporting obligations,candidate_review,official heading keyword
+mar_framework,MAR,framework,art_30,Administrative sanctions and other administrative measures,candidate_review,official heading keyword
+mar_framework,MAR,framework,art_31,Exercise of supervisory powers and imposition of sanctions,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_7b,Monitoring of the active account obligation,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_12,Penalties,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_23a,Supervisory cooperation between competent authorities and ESMA with regards to authorised CCPs,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_23b,Joint Monitoring Mechanism,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_24a,CCP Supervisory Committee,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_24c,Decision making within the CCP Supervisory Committee,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25a,Comparable compliance,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25b,Ongoing compliance with the conditions for recognition,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25g,General investigations,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25h,On-site inspections,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25i,Procedural rules for taking supervisory measures and imposing fines,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25k,Periodic penalty payments,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25m,"Disclosure, nature, enforcement and allocation of fines and periodic penalty payments",candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_25q,Supervisory measures by ESMA,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_62,General investigations,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_63,On-site inspections,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_64,Procedural rules for taking supervisory measures and imposing fines,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_66,Periodic penalty payments,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_68,"Disclosure, nature, enforcement and allocation of fines and periodic penalty payments",candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_72,Supervisory fees,candidate_review,official heading keyword
+emir_framework,EMIR,framework,art_73,Supervisory measures by ESMA,candidate_review,official heading keyword

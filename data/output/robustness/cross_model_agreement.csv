@@ -1,0 +1,3 @@
+domain,word_count_including_abstentions,cohen_kappa_including_abstentions,jointly_assigned_word_count,cohen_kappa_jointly_assigned,agreement_pct_among_jointly_assigned,boundary_f1,boundary_true_positive,boundary_false_positive,boundary_false_negative
+appalti_it,572282,0.5211943053004464,513588,0.5715911118009346,77.51816631229701,0.5898806631027593,5462,2935,4660
+fdi_screening,32408,0.5844977180042338,30933,0.5950515419017132,77.09889115184431,0.5864661654135338,351,215,280

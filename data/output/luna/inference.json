@@ -1,0 +1,39 @@
+{
+  "luna_protocol_sha256": "9fa107c209dc7d2954044a1a1e7a194df69431f970af495f23931d669c4c1e0c",
+  "luna_live_summary_sha256": "08808c674b96617048343d731117c7797cac56dd8dfaf0af2e9238cb9fbc2e8a",
+  "qwen_bundle_provenance_sha256": "b2ef841efc64c1b4bc88a24fddde60b9df8fe1120a91aef6100d2e412022b7aa",
+  "domains": {
+    "appalti_it": {
+      "config": {
+        "model": "gpt-6-luna",
+        "max_completion_tokens": 8000,
+        "context_chars": 40000,
+        "temperature": 0.0,
+        "reasoning_effort": "none",
+        "service_tier": "default",
+        "store": false
+      },
+      "prompt_sha256": "458a0c2777e9775b5b7bd16ab6ba34025a6bd93151b255c2dfcf5dfd845246d5",
+      "original_checkpoints_sha256": "f77b6e19ff831ec6de30bafc9ab8a0d1cfb8c25df6250fecfddc132b85fa9a0c",
+      "recovery_checkpoints_sha256": "f2ba49e7171f2484b8fdc44a08addee925ac3a5e0f58a7ba7686161449ea19ed",
+      "recovery_manifest_sha256": "bd501e4fda254ab7e8006f09ab7fab177a8309db2331029b6d3b4f6385ef6738",
+      "recovery_summary_sha256": "9dec28c536d69bc0ef855b8d4ba140e23809e55dad15384ea58a9da6b0bd98ce"
+    },
+    "fdi_screening": {
+      "config": {
+        "model": "gpt-6-luna",
+        "max_completion_tokens": 8000,
+        "context_chars": 40000,
+        "temperature": 0.0,
+        "reasoning_effort": "none",
+        "service_tier": "default",
+        "store": false
+      },
+      "prompt_sha256": "458a0c2777e9775b5b7bd16ab6ba34025a6bd93151b255c2dfcf5dfd845246d5",
+      "original_checkpoints_sha256": "27c0e1c3709ab1cf07b6e88c00e73a28eff34b4818ecba1ec13d9b27f721f903",
+      "recovery_checkpoints_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "recovery_manifest_sha256": "6a0f46e98ccccb2d30cba87ffc33069901bbe407132f3890dba41977feb1a408",
+      "recovery_summary_sha256": "387440c35a8808a8790d37bccaa72a519f49ddf429d22f663d5571d8815df74f"
+    }
+  }
+}

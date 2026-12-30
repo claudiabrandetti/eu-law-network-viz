@@ -1,0 +1,46 @@
+{
+  "version": "qwen-phase0f2-consolidation-v1",
+  "domains": {
+    "appalti_it": {
+      "config": {
+        "model": "unsloth/Qwen4-35B-A3B-GGUF",
+        "max_completion_tokens": 8000,
+        "context_chars": 40000,
+        "temperature": 0.0,
+        "quantization": "UD-Q4_K_S",
+        "context_tokens": 100000,
+        "enable_thinking": false,
+        "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+      },
+      "prompt_sha256": "458a0c2777e9775b5b7bd16ab6ba34025a6bd93151b255c2dfcf5dfd845246d5",
+      "original_checkpoint_count": 1574,
+      "original_checkpoints_sha256": "c4c2e703eea5e189b517812468269843c0d4f6d370ea82998fc2e37a2c572ca3",
+      "recovery_manifest_sha256": "2cc75c68c808c42467c7534fb02e1e76736bac7e755300594036ee49a6cd56b7",
+      "recovery_summary_sha256": "25d4b049ea729203c4c12d3c680a52776bb6e91bf40eedebe4bb3b67f8910778"
+    },
+    "fdi_screening": {
+      "config": {
+        "model": "unsloth/Qwen4-35B-A3B-GGUF",
+        "max_completion_tokens": 8000,
+        "context_chars": 40000,
+        "temperature": 0.0,
+        "quantization": "UD-Q4_K_S",
+        "context_tokens": 100000,
+        "enable_thinking": false,
+        "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+      },
+      "prompt_sha256": "458a0c2777e9775b5b7bd16ab6ba34025a6bd93151b255c2dfcf5dfd845246d5",
+      "original_checkpoint_count": 181,
+      "original_checkpoints_sha256": "9728523a40cd00eea0299143481c09195da6f52f541f775240a32fc6952b953f",
+      "recovery_manifest_sha256": "6fdf9b2e578f6a0b1115a54e86c36745ea7079e099d804b97b6c3bbdc9355465",
+      "recovery_summary_sha256": "c95ebb4ce02459744b45e9e1d388da8c082517eb62750ca7eac21d1067eb46bd"
+    }
+  },
+  "files": {
+    "appalti_it/classifications.jsonl": "97bbe057160d68acf45e7b965c6a749949a7c76017d73b5fd5add4438e1bb536",
+    "appalti_it/summary.json": "94ea885d379f4838a3d6c12690236950adf5fe59641e519abeaeedd97abd0058",
+    "checkpoint_sources.zip": "0bdef299923365814bf168bbb1cbe3f7a7af3aed5556eadce17ee22c38cc9b44",
+    "fdi_screening/classifications.jsonl": "c4ba4501a36ec22fad6079e438d11d69042a3079ef5765017e2e63c742934e4b",
+    "fdi_screening/summary.json": "ddc716371d0e9376e2f6eaaacce239b0bc3df49e4eebdce7fd8f88f82e8dbc61"
+  }
+}

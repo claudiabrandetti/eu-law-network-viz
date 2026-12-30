@@ -1,5 +1,9 @@
-data/classifications/** -text
 data/snapshots/** -text
 data/provenance/procurement/** -text
 prompts/classification.txt -text
-notebooks/06_ground_truth.ipynb -text
+prompts/classification_gpt41mini_v1.txt -text
+data/archives/** -text
+data/provenance/institutional_alignment/** -text
+data/raw/** -text
+data/output/** -text
+public/** -text

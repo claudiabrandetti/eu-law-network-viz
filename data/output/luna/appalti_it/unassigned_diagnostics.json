@@ -1,0 +1,47 @@
+{
+  "resolved_words": 602003,
+  "unresolved_units": 4,
+  "counts": [
+    {
+      "source": "deterministic",
+      "reason": "NO_SUBSTANTIVE_CONTENT",
+      "words": 2546,
+      "share_of_resolved_words": 0.004229214804577386
+    },
+    {
+      "source": "llm",
+      "reason": "INSUFFICIENT_CONTEXT",
+      "words": 50,
+      "share_of_resolved_words": 8.305606450466193e-05
+    },
+    {
+      "source": "llm",
+      "reason": "LEGACY_UNSPECIFIED",
+      "words": 0,
+      "share_of_resolved_words": 0.0
+    },
+    {
+      "source": "llm",
+      "reason": "MULTIPLE_FUNCTIONS",
+      "words": 0,
+      "share_of_resolved_words": 0.0
+    },
+    {
+      "source": "llm",
+      "reason": "NO_SUBSTANTIVE_CONTENT",
+      "words": 59617,
+      "share_of_resolved_words": 0.09903106795148861
+    },
+    {
+      "source": "llm",
+      "reason": "UNDETERMINED_FUNCTION",
+      "words": 0,
+      "share_of_resolved_words": 0.0
+    }
+  ],
+  "scope": "Successfully resolved inference units, including units in failed articles; excludes whole-article deterministic source notices",
+  "whole_article_notices": {
+    "articles": 760,
+    "source_notice_words": 7845
+  }
+}

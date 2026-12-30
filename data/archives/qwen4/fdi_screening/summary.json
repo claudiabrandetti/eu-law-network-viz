@@ -1,0 +1,65 @@
+{
+  "version": "qwen-corpus-recovery-summary-v1",
+  "domain": "fdi_screening",
+  "counts": {
+    "source_words": 34992,
+    "resolved_articles": 159,
+    "assigned_words": 31675,
+    "unassigned_words": 1336,
+    "evaluable_articles": 159,
+    "unresolved_articles": 5,
+    "unresolved_article_words": 1981
+  },
+  "units": 164,
+  "articles": 164,
+  "pending_recovery_units": 0,
+  "recovery_requests_complete": true,
+  "unsupported_units": 0,
+  "diagnostics": {
+    "resolved_words": 33011,
+    "unresolved_units": 5,
+    "counts": [
+      {
+        "source": "deterministic",
+        "reason": "NO_SUBSTANTIVE_CONTENT",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      },
+      {
+        "source": "llm",
+        "reason": "INSUFFICIENT_CONTEXT",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      },
+      {
+        "source": "llm",
+        "reason": "LEGACY_UNSPECIFIED",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      },
+      {
+        "source": "llm",
+        "reason": "MULTIPLE_FUNCTIONS",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      },
+      {
+        "source": "llm",
+        "reason": "NO_SUBSTANTIVE_CONTENT",
+        "words": 1336,
+        "share_of_resolved_words": 0.04047135803217109
+      },
+      {
+        "source": "llm",
+        "reason": "UNDETERMINED_FUNCTION",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      }
+    ]
+  },
+  "shares_of_source_words": {
+    "assigned_words": 0.9052069044352995,
+    "unassigned_words": 0.03818015546410608,
+    "unresolved_article_words": 0.05661294010059442
+  }
+}

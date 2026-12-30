@@ -1,0 +1,116 @@
+{
+  "protocol_id": "institutional-alignment-v1",
+  "model": "gpt-6-luna",
+  "service_tier": "default",
+  "prompt_sha256": "458a0c2777e9775b5b7bd16ab6ba34025a6bd93151b255c2dfcf5dfd845246d5",
+  "requests": 1231,
+  "payload_bytes": 63363418,
+  "estimated_input_tokens": 21121540,
+  "estimated_output_tokens": 443160,
+  "recovery_allowance": "5% of units with one repeat at the same estimated per-unit token use",
+  "contingency": 0.25,
+  "projected_standard_usd": 2.4504,
+  "projected_with_contingency_usd": 3.063,
+  "ledger_reservation_upper_bound_usd": 43.6678,
+  "initial_credit_usd": 6.38,
+  "settled_previous_usage_usd": 2.82450035,
+  "previous_unsettled_reserve_usd": 0.0,
+  "budget_source": "work\\phase0f2-luna-plan\\live_summary.json",
+  "live_ledger_present": true,
+  "budget_usd": 3.55549965,
+  "remaining_after_projected_usd": 0.4925,
+  "method": "Input proxy is UTF-8 request bytes / 3, at uncached Standard rates; 360 output tokens per unit; 5% recovery; 25% contingency.",
+  "api_calls_made": 0,
+  "documents": [
+    {
+      "document_id": "mifid_framework",
+      "family": "MiFID",
+      "group": "framework",
+      "units": 99,
+      "payload_bytes": 5583559,
+      "estimated_input_tokens": 1861218,
+      "estimated_output_tokens": 35640,
+      "reserved_upper_bound_usd": 3.78011425
+    },
+    {
+      "document_id": "mifid_technical",
+      "family": "MiFID",
+      "group": "technical_measure",
+      "units": 96,
+      "payload_bytes": 5116250,
+      "estimated_input_tokens": 1705443,
+      "estimated_output_tokens": 34560,
+      "reserved_upper_bound_usd": 3.5016047
+    },
+    {
+      "document_id": "mifid_guideline",
+      "family": "MiFID",
+      "group": "guideline",
+      "units": 112,
+      "payload_bytes": 5693960,
+      "estimated_input_tokens": 1898021,
+      "estimated_output_tokens": 40320,
+      "reserved_upper_bound_usd": 3.9339564
+    },
+    {
+      "document_id": "mar_framework",
+      "family": "MAR",
+      "group": "framework",
+      "units": 43,
+      "payload_bytes": 2407399,
+      "estimated_input_tokens": 802477,
+      "estimated_output_tokens": 15480,
+      "reserved_upper_bound_usd": 1.63208705
+    },
+    {
+      "document_id": "mar_technical",
+      "family": "MAR",
+      "group": "technical_measure",
+      "units": 7,
+      "payload_bytes": 199700,
+      "estimated_input_tokens": 66568,
+      "estimated_output_tokens": 2520,
+      "reserved_upper_bound_usd": 0.1599774
+    },
+    {
+      "document_id": "mar_guideline",
+      "family": "MAR",
+      "group": "guideline",
+      "units": 21,
+      "payload_bytes": 383514,
+      "estimated_input_tokens": 127844,
+      "estimated_output_tokens": 7560,
+      "reserved_upper_bound_usd": 0.3613599
+    },
+    {
+      "document_id": "emir_framework",
+      "family": "EMIR",
+      "group": "framework",
+      "units": 144,
+      "payload_bytes": 8009065,
+      "estimated_input_tokens": 2669738,
+      "estimated_output_tokens": 51840,
+      "reserved_upper_bound_usd": 5.43648655
+    },
+    {
+      "document_id": "emir_technical",
+      "family": "EMIR",
+      "group": "technical_measure",
+      "units": 13,
+      "payload_bytes": 790438,
+      "estimated_input_tokens": 263484,
+      "estimated_output_tokens": 4680,
+      "reserved_upper_bound_usd": 0.5278625
+    },
+    {
+      "document_id": "emir_guideline",
+      "family": "EMIR",
+      "group": "guideline",
+      "units": 696,
+      "payload_bytes": 35179533,
+      "estimated_input_tokens": 11726747,
+      "estimated_output_tokens": 250560,
+      "reserved_upper_bound_usd": 24.33433035
+    }
+  ]
+}

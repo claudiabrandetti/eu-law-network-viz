@@ -1,0 +1,254 @@
+[
+  {
+    "unit_id": "guideline_1_1",
+    "article_id": null,
+    "paragraph_id": "1",
+    "heading": "1 Scope",
+    "heading_path": [
+      "1 Scope"
+    ],
+    "text": "1. These guidelines apply to Competent Authorities and persons receiving market soundings. What?",
+    "word_count": 13,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_2_2",
+    "article_id": null,
+    "paragraph_id": "2",
+    "heading": "1 Scope",
+    "heading_path": [
+      "1 Scope"
+    ],
+    "text": "2. These guidelines apply in relation to the factors, the steps and the records that the persons receiving the market soundings will have to consider and implement according to Article 11(11) of Regulation (EU) No 596/2014 of the European Parliament and of the Council. When?",
+    "word_count": 45,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_3_3",
+    "article_id": null,
+    "paragraph_id": "3",
+    "heading": "1 Scope",
+    "heading_path": [
+      "1 Scope"
+    ],
+    "text": "3. These guidelines apply from 10/01/2017. 2 References, abbreviations and definitions ESMA Regulation Regulation (EU) No 1095/2010 of the European Parliament and of the Council of 24 November 2010 establishing a European Supervisory Authority (European Securities and Markets Authority) amending Decision No 716/2009/EC and repealing Commission Decision 2009/77/EC MSR Person receiving the market sounding DMP Disclosing market participant MAR Regulation (EU) No 596/2014 of the European Parliament and of the Council of 16 April 2014 on market abuse (Market Abuse Regulation) and repealing Directive 2003/6/EC of the European Parliament and of the Council and Commission Directives 2003/124/EC, 2003/125/EC and 2004/72/EC RTS on market soundings Commission Delegated Regulation (EU) 2016/960 of 17 May 2016 supplementing Regulation (EU) No 596/2014 of the European Parliament and of the Council with regard to regulatory technical standards for the appropriate arrangements, systems and procedures for disclosing 4 market participants conducting market soundings 3 Purpose",
+    "word_count": 149,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_4_4",
+    "article_id": null,
+    "paragraph_id": "4",
+    "heading": "3 Purpose",
+    "heading_path": [
+      "3 Purpose"
+    ],
+    "text": "4. Article 11(11) of MAR provides that ESMA shall issue guidelines addressed to persons receiving market soundings (MSR) regarding: a) the factors that such persons are to take into account when information is disclosed to them as part of a market sounding in order for them to assess whether the information amounts to inside information; b) the steps that such persons are to take if inside information has been disclosed to them in order to comply with Articles 8 and 10 of MAR; and c) the records that such persons are to maintain in order to demonstrate that they have complied with Articles 8 and 10 of MAR.",
+    "word_count": 108,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_5_5",
+    "article_id": null,
+    "paragraph_id": "5",
+    "heading": "3 Purpose",
+    "heading_path": [
+      "3 Purpose"
+    ],
+    "text": "5. The purpose of these guidelines is to ensure common, uniform and consistent approach in relation to the requirements that MSRs are subject to. These guidelines aim at reducing the overall risk of spreading of the inside information communicated in the course of the market sounding and at providing tools for the Competent Authorities to effectively conduct investigations on suspected market abuse cases. 4 Compliance and reporting obligations 4.1 Status of the guidelines",
+    "word_count": 73,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_6_6",
+    "article_id": null,
+    "paragraph_id": "6",
+    "heading": "4.1 Status of the guidelines",
+    "heading_path": [
+      "4.1 Status of the guidelines"
+    ],
+    "text": "6. This document contains guidelines issued under Article 11(11) of MAR. Competent authorities and financial market participants must make every effort to comply with guidelines and recommendations. 4.2 Reporting requirements",
+    "word_count": 30,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_7_7",
+    "article_id": null,
+    "paragraph_id": "7",
+    "heading": "4.2 Reporting requirements",
+    "heading_path": [
+      "4.2 Reporting requirements"
+    ],
+    "text": "7. Competent Authorities to which these guidelines apply must notify ESMA whether they comply or intend to comply with the guidelines, with reasons for non-compliance, within two months of the date of publication by ESMA to [MARguidelinesGL2@esma.europa.eu]. In the absence of a response by this deadline, competent authorities will be considered as non-compliant. A template for notifications is available from the ESMA website.",
+    "word_count": 63,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_8_8",
+    "article_id": null,
+    "paragraph_id": "8",
+    "heading": "4.2 Reporting requirements",
+    "heading_path": [
+      "4.2 Reporting requirements"
+    ],
+    "text": "8. The persons receiving market soundings are not required to report whether they comply with these guidelines. 5 Guidelines for persons receiving market soundings",
+    "word_count": 24,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_1_9",
+    "article_id": null,
+    "paragraph_id": "1",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "1. Internal procedures and staff training",
+    "word_count": 6,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_9_10",
+    "article_id": null,
+    "paragraph_id": "9",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "9. The MSR should establish, implement and maintain internal procedures that are appropriate and proportionate to the scale, size and nature of their business activity, to: a. ensure that, where the MSR designates a specific person or a contact point to receive market soundings, that information is made available to the DMP; b. ensure that the information received in the course of the market sounding is internally communicated only through pre-determined reporting channels and on a need-to-know basis; c. ensure that the individual(s), function or body entrusted to assess whether the MSR is in possession of inside information as a result of the market sounding are clearly identified and properly trained to that purpose; d. manage and control the flow of inside information arising from the market sounding within the MSR and its staff, in order for the MSR and its staff to comply with Articles 8 and 10 of MAR.",
+    "word_count": 151,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_10_11",
+    "article_id": null,
+    "paragraph_id": "10",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "10. The MSR should ensure that the staff receiving and processing the information obtained in the course of the market sounding are properly trained on the relevant internal procedures and on the prohibitions, under Articles 8 and 10 of MAR, arising from being in possession of inside information. The training should be appropriate and proportionate to the scale, size and nature of MSR’s business activity.",
+    "word_count": 65,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_2_12",
+    "article_id": null,
+    "paragraph_id": "2",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "2. Communicating the wish not to receive market soundings",
+    "word_count": 9,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_11_13",
+    "article_id": null,
+    "paragraph_id": "11",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "11. After being addressed by a DMP, the MSR should notify it whether they wish not to receive future market soundings in relation to either all potential transactions or particular types of potential transactions.",
+    "word_count": 34,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_3_14",
+    "article_id": null,
+    "paragraph_id": "3",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "3. MSR’s assessment as to whether they are in possession of inside information as a result of the market sounding and as to when they cease to be in possession of inside information",
+    "word_count": 33,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_12_15",
+    "article_id": null,
+    "paragraph_id": "12",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "12. MSRs should independently assess whether they are in possession of inside information as a result of the market sounding taking into consideration as relevant factors the DMP’s assessment and all the information available to the individual(s), function or body 6 entrusted within the MSR to conduct that assessment, including information obtained from sources other than the DMP. In conducting that assessment, the individual(s), function or body should not be required to access information behind any information barrier established within the MSR.",
+    "word_count": 82,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_13_16",
+    "article_id": null,
+    "paragraph_id": "13",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "13. Further to the DMP’s notification that the information disclosed in the course of the market sounding is no longer inside information, MSRs should independently assess whether they are still in possession of inside information taking into consideration the DMP’s assessment and all the information available to the individual(s), function or body entrusted within the MSR to conduct that assessment, including information obtained from other sources than the DMP. In conducting that assessment, the individual(s), function or body should not be required to access information behind any information barrier established within the MSR.",
+    "word_count": 93,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_4_17",
+    "article_id": null,
+    "paragraph_id": "4",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "4. Assessment of related financial instruments",
+    "word_count": 6,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_14_18",
+    "article_id": null,
+    "paragraph_id": "14",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "14. Where the MSR has assessed they are in possession of inside information as a result of a market sounding, for the purposes of complying with Article 8 of MAR the MSR should identify all the issuers and financial instruments to which they believe that inside information relates.",
+    "word_count": 48,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_5_19",
+    "article_id": null,
+    "paragraph_id": "5",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "5. Written minutes or notes",
+    "word_count": 5,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_15_20",
+    "article_id": null,
+    "paragraph_id": "15",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "15. Where in accordance with point (d) of Article 6(2) of the RTS on market soundings the DMP has drawn up written minutes or notes of the unrecorded meetings or unrecorded telephone conversation, the MSRs should, within five working days after receipt: a. sign those minutes or notes, where they agree upon their content; or b. provide the DMP with their own version of those minutes or notes duly signed, where they do not agree upon their content.",
+    "word_count": 78,
+    "l4_heading_candidate": false
+  },
+  {
+    "unit_id": "guideline_16_22",
+    "article_id": null,
+    "paragraph_id": "16",
+    "heading": "5 Guidelines for persons receiving market soundings",
+    "heading_path": [
+      "5 Guidelines for persons receiving market soundings"
+    ],
+    "text": "16. MSRs should keep records in a durable medium that ensures accessibility and readability for a period of at least five years of: a. the internal procedures referred to in paragraph 1; b. the notifications referred to in paragraph 2; c. the assessments referred to in paragraph 3 and the reasons therefor; d. the assessment of related instruments referred to in paragraph 4; e. the persons working for them under a contract of employment or otherwise performing tasks through which they have access to the information 7 communicated in the course of the market soundings, listed in a chronological order for each market sounding.",
+    "word_count": 104,
+    "l4_heading_candidate": false
+  }
+]

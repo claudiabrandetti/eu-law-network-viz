@@ -1,0 +1,2 @@
+document_id,unit_id,failure_type,detail
+emir_guideline,guideline_148_153,validation_error,Invalid unassigned reason code or missing explanation

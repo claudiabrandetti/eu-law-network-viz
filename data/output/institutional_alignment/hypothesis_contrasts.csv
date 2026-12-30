@@ -1,0 +1,17 @@
+hypothesis,contrast,level,left_group_mean_pct,right_group_mean_pct,difference_pp,word_weighted_difference_pp,n_left_documents,n_right_documents,interpretation,family
+H1,framework_minus_technical,lamf_L1,38.158452678134715,8.946203910061389,29.212248768073326,25.749883915657193,3,3,exploratory,
+H1,framework_minus_technical,lamf_L1,39.45869371852172,12.629785883060446,26.828907835461276,21.521832921380017,1,1,paired family; descriptive,MiFID
+H1,framework_minus_technical,lamf_L1,46.92676671502825,2.2458628841607564,44.68090383086749,34.46074694551614,1,1,paired family; descriptive,MAR
+H1,framework_minus_technical,lamf_L1,28.089897600854155,11.962962962962964,16.12693463789119,21.267071880075427,1,1,paired family; descriptive,EMIR
+H2,technical_minus_framework,lamf_L2,89.74177406573524,42.408016621602684,47.33375744413256,46.81338143121875,3,3,exploratory,
+H2,technical_minus_framework,lamf_L2,84.04178693321836,43.90064703268582,40.14113990053254,34.54470939865972,1,1,paired family; descriptive,MiFID
+H2,technical_minus_framework,lamf_L2,97.14649822695036,33.900921612786746,63.24557661416361,56.61113835728059,1,1,paired family; descriptive,MAR
+H2,technical_minus_framework,lamf_L2,88.03703703703704,49.42248121933549,38.61455581770155,49.28429653771597,1,1,paired family; descriptive,EMIR
+H3a,guideline_minus_framework,lamf_L3,8.496050197412684,3.592417505435052,4.9036326919776325,4.919882410059218,3,3,exploratory,
+H3a,guideline_minus_framework,lamf_L3,8.392737375838877,2.7376625697030286,5.655074806135849,3.250143008821201,1,1,paired family; descriptive,MiFID
+H3a,guideline_minus_framework,lamf_L3,14.285714285714286,4.412462774491978,9.873251511222309,12.849075860558848,1,1,paired family; descriptive,MAR
+H3a,guideline_minus_framework,lamf_L3,2.809698930684888,3.627127172110151,-0.8174282414252629,-1.3395716392023966,1,1,paired family; descriptive,EMIR
+H3b,guideline_minus_technical,lamf_L3,8.496050197412684,0.014752395789076146,8.481297801623608,8.994914284114438,3,3,exploratory,
+H3b,guideline_minus_technical,lamf_L3,8.392737375838877,0.04425718736722844,8.348480188471648,6.168978057689156,1,1,paired family; descriptive,MiFID
+H3b,guideline_minus_technical,lamf_L3,14.285714285714286,0.0,14.285714285714286,17.981072555205046,1,1,paired family; descriptive,MAR
+H3b,guideline_minus_technical,lamf_L3,2.809698930684888,0.0,2.809698930684888,2.8346922394491147,1,1,paired family; descriptive,EMIR

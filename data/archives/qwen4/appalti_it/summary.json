@@ -1,0 +1,66 @@
+{
+  "version": "qwen-corpus-recovery-summary-v1",
+  "domain": "appalti_it",
+  "counts": {
+    "source_words": 606668,
+    "resolved_articles": 1261,
+    "assigned_words": 566765,
+    "unassigned_words": 35336,
+    "evaluable_articles": 1235,
+    "fully_unassigned_articles": 26,
+    "unresolved_articles": 10,
+    "unresolved_article_words": 4567
+  },
+  "units": 1322,
+  "articles": 1271,
+  "pending_recovery_units": 0,
+  "recovery_requests_complete": true,
+  "unsupported_units": 0,
+  "diagnostics": {
+    "resolved_words": 602101,
+    "unresolved_units": 10,
+    "counts": [
+      {
+        "source": "deterministic",
+        "reason": "NO_SUBSTANTIVE_CONTENT",
+        "words": 2558,
+        "share_of_resolved_words": 0.004248456654282255
+      },
+      {
+        "source": "llm",
+        "reason": "INSUFFICIENT_CONTEXT",
+        "words": 49,
+        "share_of_resolved_words": 8.138169509766634e-05
+      },
+      {
+        "source": "llm",
+        "reason": "LEGACY_UNSPECIFIED",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      },
+      {
+        "source": "llm",
+        "reason": "MULTIPLE_FUNCTIONS",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      },
+      {
+        "source": "llm",
+        "reason": "NO_SUBSTANTIVE_CONTENT",
+        "words": 32729,
+        "share_of_resolved_words": 0.054357989772480034
+      },
+      {
+        "source": "llm",
+        "reason": "UNDETERMINED_FUNCTION",
+        "words": 0,
+        "share_of_resolved_words": 0.0
+      }
+    ]
+  },
+  "shares_of_source_words": {
+    "assigned_words": 0.9342259687341347,
+    "unassigned_words": 0.058246025832910255,
+    "unresolved_article_words": 0.007528005432955093
+  }
+}

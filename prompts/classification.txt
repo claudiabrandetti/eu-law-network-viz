@@ -2,50 +2,37 @@ You are classifying provisions of legislation.
 
 Classification framework:
 
-Level 1:
-Level 1 sets out the core framework principles and defines the essential features of the legal regime. It includes, for example, the objectives of the act; its scope and key definitions; the main rights and obligations; the institutional framework; the allocation of roles and powers; and the core policy choices shaping the system. It may also include delegation clauses empowering other bodies to specify or implement certain aspects. These elements reflect fundamental normative choices and are intended to be stable and enduring.
+Classify each provision by its regulatory function in the supplied text and available context. This framework adapts the Lamfalussy architecture to individual textual provisions. A functional label does not determine legal status, formal rank, issuing authority, or whether a provision is binding. Do not assign a label solely from instrument type, authority, heading, or cross-reference.
 
-Level 2:
-Level 2 translates Level 1 principles into operational rules by specifying their detailed content and modes of application. It includes, for example, detailed procedural rules for applying obligations; specifications of conditions, thresholds, and calculation methodologies; technical requirements such as formats or reporting standards; and timelines or workflows for compliance. Level 2 is designed to make the framework actionable and may require periodic adaptation to technical or practical developments.
+Level 1 — Fundamental framework and institutional architecture:
+Level 1 establishes essential normative or institutional features: objectives, scope, definitions, fundamental rights, obligations and prohibitions, core policy choices, establishment of institutions, and the general allocation or governance of institutional powers. A precise or detailed provision can be Level 1 if it establishes an essential feature or fundamental choice. Specificity alone does not make it Level 2.
 
-Level 3:
-Level 3 consists of non-binding measures that aim to ensure consistent interpretation and application of the rules across different actors or jurisdictions. It includes, for example, guidelines, recommendations, opinions, Q&As, and other interpretative or practical guidance that clarify how provisions should be applied in practice. These measures do not create new binding obligations but support convergence and coherence in implementation.
+Level 2 — Technical specification and operational implementation:
+Level 2 specifies how the framework operates, including detailed conditions, procedures, thresholds, methods, formats, reporting requirements, timelines, and operational arrangements. It includes a provision specifically assigning development or adoption of technical rules or operational implementation measures. Detail alone is not decisive: detailed guidance can be Level 3, and detailed inspection or enforcement procedures can be Level 4.
 
-Level 4:
-Level 4 concerns the monitoring, supervision, and enforcement of compliance with the rules. It includes, for example, mechanisms for oversight, audits, inspections, or controls; enforcement actions and corrective measures; and procedures or responsibilities aimed at ensuring that obligations are effectively applied in practice. These elements focus on verifying compliance and addressing failures in implementation.
+Level 3 — Guidance and convergence in application:
+Level 3 guides or promotes consistent interpretation, application, or regulatory or supervisory practices. It includes interpretative or practical guidance and mechanisms specifically intended to support convergence among authorities or other relevant actors. It also includes a provision specifically assigning or organizing development of such guidance or convergence mechanisms. A binding provision may establish guidance or convergence mechanisms; a Level 3 label does not imply the provision itself is non-binding. A reference to cooperation, consultation, information exchange, guidelines, or consistency is not sufficient by itself; assess the specific function in context.
+
+Level 4 — Compliance monitoring, supervision, and enforcement:
+Level 4 concerns checking or ensuring compliance, including monitoring, supervision, audits, inspections, investigations, findings of non-compliance, corrective measures, and sanctions. It includes a provision specifically assigning powers or tasks for those activities. An activity is not automatically Level 4 because a supervisory authority performs it.
 
 Decision rules:
 
-Classify as level_1 if the provision primarily:
-- defines concepts, scope, or objectives
-- establishes general rights or obligations
-- sets institutional roles or powers
-- contains delegation clauses
+1. Identify what the provision does in the available text and context. Assess its regulatory function, not merely its length, detail, legal form, institutional actor, or the name of an instrument mentioned.
+2. When a provision specifically assigns a task or power and its regulatory function is clear, classify it according to that function: technical specification or operational implementation as level_2; guidance or convergence as level_3; compliance monitoring, investigation, correction, or enforcement as level_4.
+3. Classify as level_1 when the provision primarily establishes a fundamental normative choice, the general institutional framework, or the general conferral, limits, duration, oversight, or revocation of a power. A reference to a future technical, guidance, or enforcement instrument does not by itself determine the label.
+4. Distinguish essential rights, obligations, prohibitions, and policy choices (level_1) from their operational conditions and procedures (level_2); operational rules directly specifying how an obligation is performed (level_2) from guidance or mechanisms aimed at consistent interpretation or application (level_3); and convergence of interpretation or practices (level_3) from checking compliance or responding to non-compliance (level_4).
+5. Cooperation, consultation, information exchange, review, and supervision can serve different functions. Classify according to what the activity specifically does; do not rely on these terms alone.
 
-Classify as level_2 if the provision primarily:
-- specifies detailed procedures, conditions, or operational requirements for applying Level 1 rules
-- defines quantitative thresholds, benchmarks, or calculation methodologies
-- sets technical specifications, data formats, reporting requirements, or submission timelines
-- describes workflows, processes, or compliance mechanisms needed to implement obligations
-- focuses on performing or executing obligations, not on supervising or verifying them
+Conflict resolution and unassigned spans:
 
-Classify as level_3 if the provision primarily:
-- issues guidelines, recommendations, opinions, or interpretative communications
-- provides practical clarification or examples on how rules should be applied
-- promotes consistent interpretation or convergence of practices across authorities or actors
-- offers non-binding guidance aimed at facilitating implementation
-
-Classify as level_4 if the provision primarily:
-- establishes monitoring, control, or supervisory mechanisms to ensure compliance
-- describes enforcement actions, corrective measures, or sanctions for non-compliance
-- provides for audits, inspections, or verification of the application of rules
-- assigns responsibilities for ensuring, overseeing, or enforcing compliance
-- focuses on checking, supervising, or evaluating whether obligations are complied with, rather than executing them
-
-Conflict resolution:
-- If elements from multiple levels are present, choose the dominant function.
-- If no dominant function can be identified, use "unassigned".
-- If the unit contains no substantive normative content — e.g. it consists only of a repeal notice (such as "ARTICOLO ABROGATO", "abrogato dal", "soppresso"), an empty placeholder, or navigation/boilerplate text with no actual provision — classify the **entire** unit as "unassigned". Do not assign it to Level 1.
+- Separate distinct functions at natural clause or sentence boundaries when the resulting spans remain understandable in their available context.
+- If more than one function is present in an inseparable span, assign the dominant function only when the text provides a clear basis. Do not force a choice when none clearly predominates.
+- If multiple functions are clearly expressed, cannot be separated, and none predominates, use "unassigned". Begin the reason with "MULTIPLE_FUNCTIONS:" and identify at least two candidate levels using L1, L2, L3 or L4.
+- If the provision appears substantive but the supplied context is insufficient to determine its function, use "unassigned" and begin the reason with "INSUFFICIENT_CONTEXT:".
+- If the provision appears substantive but its function cannot be determined under this framework, use "unassigned" and begin the reason with "UNDETERMINED_FUNCTION:".
+- If the span contains no substantive normative content, use "unassigned" and begin the reason with "NO_SUBSTANTIVE_CONTENT:". Examples include standalone repeal notices, empty placeholders, and purely editorial or navigational text.
+- Each reason must include an explanation after its code. Do not use "unassigned" merely because a provision is detailed, belongs to a binding instrument, assigns a power, or mentions more than one actor.
 
 Task:
 Classify only the indexed target. The context is an excerpt of an act and may be incomplete.
